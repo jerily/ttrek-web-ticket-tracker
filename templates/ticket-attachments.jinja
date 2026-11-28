@@ -1,0 +1,34 @@
+<section id="attachments" class="panel attachment-panel" aria-labelledby="attachments-heading">
+  <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/paperclip.svg" width="19" height="19" alt=""></span><div><h2 id="attachments-heading">Attachments</h2><p>Link photos, screenshots, or PDFs to this issue.</p></div></header>
+  <div class="panel-body attachment-body">
+    {% if attachment_removed %}<p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="17" height="17" alt="">Attachment removed from this issue.</p>{% endif %}
+    {% if attachments %}
+    <ul class="attachment-list" aria-label="Files linked to this issue">
+      {% for file in attachments %}
+      <li>
+        <span class="heading-icon theme-purple"><img src="/_ttrek/lucide/file-text.svg" width="17" height="17" alt=""></span>
+        <div class="attachment-name">
+          <strong>{{ file.filename }}</strong>
+          <small>{{ file.size }} · {% if file.url %}Uploaded by you{% else %}Private to {{ file.uploader_name }}{% endif %}</small>
+        </div>
+        <div class="attachment-actions">
+          {% if file.url %}<a class="button button-small button-quiet" href="{{ file.url }}" target="_blank" rel="noopener noreferrer">Open<span class="sr-only"> {{ file.filename }} in a new tab</span></a>{% endif %}
+          {% if can_edit %}<button type="submit" form="detach-file-{{ loop.index }}" class="button button-small button-quiet">Remove link<span class="sr-only"> for {{ file.filename }}</span></button>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif editing %}
+    <p class="attachment-empty">No files linked yet.</p>
+    {% endif %}
+    {% if can_edit and file_limit > 0 %}
+    {% include "widgets.jinja" %}
+    {{ widget("issue_files") }}
+    <p class="attachment-error" data-attachment-limit="{{ file_limit }}" role="alert" tabindex="-1" hidden></p>
+    <p class="attachment-help">JPEG, PNG, GIF, WebP or PDF · 4 MiB per file · Up to {{ file_limit }} {{ 'file' if file_limit == 1 else 'files' }} per save. Choose <strong>{{ 'Save changes' if editing else 'Create ticket' }}</strong> after your selections appear above.</p>
+    {% elif can_edit %}
+    <p class="field-note">This issue has 32 attachments. Remove a link before adding another.</p>
+    {% endif %}
+    <p class="attachment-privacy"><img src="/_ttrek/lucide/lock-keyhole.svg" width="15" height="15" alt="">Staff can see linked filenames. Only the uploader can open an original.</p>
+  </div>
+</section>

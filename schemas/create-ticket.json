@@ -1,0 +1,31 @@
+{
+  "parameters": [{"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}}],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/x-www-form-urlencoded": {
+        "schema": {
+          "type":"object",
+          "properties": {
+            "csrf":{"type":"string", "minLength":1, "maxLength":256},
+            "title":{"type":"string", "minLength":1, "maxLength":140},
+            "description":{"type":"string", "minLength":1, "maxLength":4000},
+            "customer":{"type":"string", "maxLength":120},
+            "asset":{"type":"string", "maxLength":160},
+            "work_notes":{"type":"string", "maxLength":4000},
+            "status":{"type":"string", "enum":["new", "triaged", "in_progress", "waiting", "resolved"]},
+            "priority":{"type":"integer", "minimum":1, "maximum":4},
+            "category_id":{"type":"string", "maxLength":64},
+            "assignee_id":{"type":"string", "maxLength":64},
+            "estimate_start":{"type":"string", "maxLength":16},
+            "estimate_minutes":{"type":"string", "maxLength":4},
+            "attachment_ids":{"type":"string", "maxLength":527}
+          },
+          "required":["csrf", "title", "description", "status", "priority"],
+          "additionalProperties":false
+        },
+        "example":{"csrf":"sample-csrf", "title":"Printer offline upstairs", "description":"The network printer stopped responding after lunch.", "customer":"Workshop", "asset":"Office printer", "status":"new", "priority":2, "estimate_start":"2026-06-15T10:00", "estimate_minutes":"45"}
+      }
+    }
+  }
+}

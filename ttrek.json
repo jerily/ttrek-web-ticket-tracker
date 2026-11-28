@@ -1,0 +1,32 @@
+{
+  "name": "ttrek-web-ticket-tracker",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "description": "Workspace ticket boards, triage, search, scheduling, assignment directories and file attachments.",
+  "url": "https://github.com/jerily/ttrek-web-ticket-tracker",
+  "languages": [
+    "TCL"
+  ],
+  "dependencies": {
+    "ttrek-web-team": "^0.1.0",
+    "ttrek-web-files": "^0.1.2",
+    "tpersist": "^0.1.14"
+  },
+  "build": {
+    "default": [
+      {
+        "cmd": "cd",
+        "dirname": "$SOURCE_DIR"
+      },
+      {
+        "cmd": "make_install",
+        "options": [
+          {
+            "name": "PREFIX",
+            "value": "$INSTALL_DIR"
+          }
+        ]
+      }
+    ]
+  }
+}

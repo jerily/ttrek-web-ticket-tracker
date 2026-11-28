@@ -1,0 +1,10 @@
+{
+  "parameters": [
+    {"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}},
+    {"name":"q", "in":"query", "schema":{"type":"string", "maxLength":160}, "example":"printer offline"},
+    {"name":"status", "in":"query", "schema":{"type":"string", "enum":["", "new", "triaged", "in_progress", "waiting", "resolved"]}},
+    {"name":"category", "in":"query", "schema":{"type":"string", "maxLength":64}},
+    {"name":"assignee", "in":"query", "schema":{"type":"string", "maxLength":64}},
+    {"name":"page", "in":"query", "schema":{"type":"integer", "minimum":1, "maximum":10000}}
+  ]
+}

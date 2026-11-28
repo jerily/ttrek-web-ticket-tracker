@@ -1,0 +1,45 @@
+{% extends "base.jinja" %}
+{% block content %}
+  <header class="page-heading">
+    <div><span class="eyebrow">PERSONAL WORKSPACE</span><h1>Account</h1><p>See the issues assigned to you and manage your Example SAAS account.</p></div>
+    <a class="button button-quiet" href="/user"><img src="/_ttrek/lucide/settings.svg" width="18" height="18" alt="">Account settings</a>
+  </header>
+  <div class="panel identity-panel">
+    <div class="account-identity">
+      <span class="avatar" aria-hidden="true">{{ avatar }}</span>
+      <div><strong>{{ account_label }}</strong><p>{{ workspace_role }}{% if person_name %} · Linked to {{ person_name }}{% endif %}</p></div>
+    </div>
+    {% include "account-id.jinja" %}
+  </div>
+  <section class="panel results assigned-issues" aria-labelledby="assigned-heading">
+    <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/list-checks.svg" width="20" height="20" alt=""></span><div><h2 id="assigned-heading">My assigned issues <span class="count-chip">{{ total }}</span></h2><p>Your open issues appear before resolved ones.</p></div></header>
+    {% if tickets %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="My assigned issues">
+      <table>
+        <thead><tr><th scope="col">Issue</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Estimated start</th></tr></thead>
+        <tbody>{% for ticket in tickets %}
+          <tr>
+            <td><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.asset %}<small>{{ ticket.asset }}</small>{% endif %}</td>
+            <td><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></td>
+            <td><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></td>
+            <td>{% if ticket.estimate_start %}<time datetime="{{ ticket.estimate_start }}Z">{{ ticket.estimate_label }}</time>{% else %}<span class="muted">Not scheduled</span>{% endif %}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel-empty">
+      <span class="heading-icon theme-purple"><img src="/_ttrek/lucide/tickets.svg" width="23" height="23" alt=""></span>
+      {% if not person_name %}
+      <h3>No personnel record linked</h3><p>Link this account ID to a personnel record to see its assigned issues here.</p>
+      {% if is_admin %}<a class="text-link" href="{{ admin_prefix }}/personnel{{ team_query }}">Manage personnel <img src="/_ttrek/lucide/arrow-right.svg" width="15" height="15" alt=""></a>{% endif %}
+      {% elif total > 0 %}
+      <h3>No issues on this page</h3><a class="text-link" href="/account{{ team_query }}">Back to the first page</a>
+      {% else %}
+      <h3>No issues assigned to you yet</h3><p>Issues will appear here when you’re selected as the assigned technician.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if prev or next %}<nav class="pager" aria-label="Assigned issue pages">{% if prev %}<a class="button button-small button-quiet" href="{{ prev }}">Previous</a>{% endif %}<span>Page {{ page_number }}</span>{% if next %}<a class="button button-small button-quiet" href="{{ next }}">Next</a>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

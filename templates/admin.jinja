@@ -1,0 +1,54 @@
+{% extends "base.jinja" %}
+{% block content %}
+  <header class="page-heading">
+    <div><span class="eyebrow">WORKSPACE SETTINGS</span><h1>{{ 'Admin Console' if is_legacy else directory }}</h1><p>Maintain the categories and personnel available to {{ workspace_name }}.</p></div>
+    <span class="workspace-badge"><img src="/_ttrek/lucide/shield-check.svg" width="16" height="16" alt="">{{ 'Administrator only' if is_legacy else 'Owner only' }}</span>
+  </header>
+  <nav class="tabs" aria-label="Workspace settings">
+    {% if not is_legacy %}<a href="/team{{ team_query }}"><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Team members</a>{% endif %}
+    <a href="{{ admin_prefix }}/categories{{ team_query }}"{% if not is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/tags.svg" width="18" height="18" alt="">Categories</a>
+    <a href="{{ admin_prefix }}/personnel{{ team_query }}"{% if is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Personnel</a>
+  </nav>
+  {% if notice %}<p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="18" height="18" alt="">{{ notice }}</p>{% endif %}
+  <div class="admin-grid">
+    <section class="panel" aria-labelledby="directory-heading">
+      <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/{{ 'users-round' if is_people else 'tags' }}.svg" width="20" height="20" alt=""></span><div><h2 id="directory-heading">{{ directory }} <span class="count-chip">{{ active_count }}</span></h2><p>{{ 'Technicians available for ticket assignments.' if is_people else 'Labels that organize the board and ticket searches.' }}</p></div></header>
+      {% if entries %}
+      <ul class="directory-list">
+        {% for entry in entries %}
+        <li>
+          {% if is_people %}<span class="avatar" aria-hidden="true">{{ entry.initials }}</span>{% else %}<span class="heading-icon theme-purple"><img src="/_ttrek/lucide/tag.svg" width="18" height="18" alt=""></span>{% endif %}
+          <div class="directory-name"><strong>{{ entry.name }}</strong>{% if entry.position or entry.description %}<span>{{ entry.position if is_people else entry.description }}</span>{% endif %}{% if is_people %}<span class="directory-access{% if entry.member_id %} linked{% endif %}">{{ 'Account linked' if entry.member_id else 'Assignment only' }}</span>{% endif %}</div>
+          <a class="button button-small button-quiet" href="{{ destination }}?edit={{ entry.public_id|urlencode }}{% if page_number > 1 %}&amp;page={{ page_number }}{% endif %}{{ team_suffix }}#directory-form" aria-label="Edit {{ entry.name }}">Edit</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="panel-empty"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/{{ 'users-round' if is_people else 'tags' }}.svg" width="23" height="23" alt=""></span><h3>{{ 'No entries on this page' if active_count else ('No personnel yet' if is_people else 'No categories yet') }}</h3><p>{{ 'Add a person to assign them to tickets.' if is_people else 'Add a category to make it available on tickets.' }}</p></div>
+      {% endif %}
+      {% if prev != '0' or next != '0' %}<nav class="pager" aria-label="Directory pages">{% if prev != '0' %}<a class="button button-small button-quiet" href="{{ destination }}?page={{ prev }}{{ team_suffix }}">Previous</a>{% endif %}<span>Page {{ page_number }}</span>{% if next != '0' %}<a class="button button-small button-quiet" href="{{ destination }}?page={{ next }}{{ team_suffix }}">Next</a>{% endif %}</nav>{% endif %}
+    </section>
+    <section id="directory-form" class="panel" aria-labelledby="form-heading">
+      <header class="panel-head"><span class="heading-icon theme-blue"><img src="/_ttrek/lucide/{{ 'pencil' if editing else 'plus' }}.svg" width="20" height="20" alt=""></span><div><h2 id="form-heading">{{ 'Edit' if editing else 'Add' }} {{ 'person' if is_people else 'category' }}</h2><p>{{ 'Maintain who can be assigned to tickets.' if is_people else 'Choose a clear label the shop can use to triage work.' }}</p></div></header>
+      <form class="panel-body form-stack" method="post" action="{{ destination }}{{ team_query }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mode" value="{{ 'edit' if editing else 'add' }}">
+        {% if editing %}<input type="hidden" name="item_id" value="{{ item.public_id }}">{% endif %}
+        <label class="field" for="entry-name">{{ 'Name' if is_people else 'Category name' }} <span class="required" aria-hidden="true">*</span><input id="entry-name" name="name" value="{{ item.name }}" maxlength="80" required autocomplete="off"></label>
+        {% if is_people %}
+        <label class="field" for="entry-position">Position<input id="entry-position" name="position" value="{{ item.position }}" maxlength="80" placeholder="Optional"></label>
+        {% if is_legacy %}<label class="field" for="entry-account">Staff account ID<input id="entry-account" name="member_id" value="{{ item.member_id }}" maxlength="64" placeholder="Optional" autocomplete="off" spellcheck="false"><small>Ask the person to choose Copy ID on Workspaces. Linking grants Original Workshop access.</small></label>{% else %}<p class="field-note">To invite a person or change their workspace access, use <a href="/team{{ team_query }}">Team members</a>.</p>{% endif %}
+        {% else %}
+        <label class="field" for="entry-description">Description<textarea id="entry-description" name="description" rows="3" maxlength="280" placeholder="Optional">{{ item.description }}</textarea></label>
+        {% endif %}
+        <div class="inline-actions"><button class="button button-primary" type="submit">{{ 'Save changes' if editing else ('Add person' if is_people else 'Add category') }}</button>{% if editing %}<a class="button button-quiet" href="{{ destination }}{{ team_query }}">Cancel</a>{% endif %}</div>
+      </form>
+      {% if editing and not linked_member %}
+      <form class="remove-form" method="post" action="{{ destination }}{{ team_query }}" data-confirm="{{ 'Remove this person and unlink their staff access?' if is_people else 'Remove this category from new assignments?' }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mode" value="remove"><input type="hidden" name="item_id" value="{{ item.public_id }}">
+        <p>Existing tickets keep their {{ 'technician' if is_people else 'category' }}. This entry won’t be available for new assignments.{% if is_people and is_legacy %} Any linked staff access is revoked.{% endif %}</p>
+        <button class="button button-small button-danger" type="submit"><img src="/_ttrek/lucide/trash-2.svg" width="16" height="16" alt="">Remove {{ 'person' if is_people else 'category' }}</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

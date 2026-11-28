@@ -1,0 +1,8 @@
+{
+  "parameters": [
+    {"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}},
+    {"name":"id", "in":"path", "required":true, "schema":{"type":"string", "minLength":1, "maxLength":64}, "example":"ticket_000000000000000000000000000"},
+    {"name":"saved", "in":"query", "schema":{"type":"string", "enum":["created", "updated", "attachment-removed"]}},
+    {"name":"plan", "in":"query", "schema":{"type":"string", "maxLength":10}}
+  ]
+}
