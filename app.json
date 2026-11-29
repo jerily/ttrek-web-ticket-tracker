@@ -1,0 +1,358 @@
+{
+  "format": "ttrek-web-app/1",
+  "package": "ttrek-web-ticket-tracker",
+  "summary": "Workspace ticket boards, intake, assignments and attachments.",
+  "mount": {
+    "command": "::ttrek::web::tracker::mount",
+    "prefix": {
+      "option": "-prefix",
+      "default": "/",
+      "allowRoot": true
+    },
+    "docs": "README.md"
+  },
+  "inputs": {},
+  "router": {
+    "engine": "tpathexp",
+    "strict": true
+  },
+  "callbacks": {
+    "::app::workspace_scope": {
+      "arguments": [
+        "request",
+        "user"
+      ],
+      "returns": "Authorized workspace including role and workspace_id.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    },
+    "::app::workspace_denied": {
+      "arguments": [
+        "request",
+        "user"
+      ],
+      "returns": "Response when workspace access is denied.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    },
+    "::app::can_edit": {
+      "arguments": [
+        "scope"
+      ],
+      "returns": "Whether this member may change tickets.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    },
+    "::app::legacy_scope": {
+      "arguments": [],
+      "returns": "Workspace scope for the routes protected by app.admin.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    }
+  },
+  "routerMiddleware": [],
+  "routes": [
+    {
+      "id": "account",
+      "summary": "Show the member’s assignments within the current workspace.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/account",
+      "handler": [
+        "::app::account"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/account.json"
+      }
+    },
+    {
+      "id": "board",
+      "summary": "Browse and filter the workspace’s ticket board.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/board",
+      "handler": [
+        "::app::board"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/board.json"
+      }
+    },
+    {
+      "id": "day-plan",
+      "summary": "Review workspace estimates and planning priorities for a day.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/day-plan",
+      "handler": [
+        "::app::day_plan"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/day-plan.json"
+      }
+    },
+    {
+      "id": "search",
+      "summary": "Find workspace tickets by indexed text, reference, and filters.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/search",
+      "handler": [
+        "::app::search"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/search.json"
+      }
+    },
+    {
+      "id": "ticket.new",
+      "summary": "Open intake for authorized ticket editors.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/tickets/new",
+      "handler": [
+        "::app::new_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/workspace-scope.json"
+      }
+    },
+    {
+      "id": "ticket.create",
+      "summary": "Save a new workspace ticket.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets",
+      "handler": [
+        "::app::create_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/create-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.detail",
+      "summary": "Open a workspace ticket for review or triage.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/tickets/:id",
+      "handler": [
+        "::app::ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/ticket.json"
+      }
+    },
+    {
+      "id": "ticket.update",
+      "summary": "Update a workspace ticket and its estimate.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id",
+      "handler": [
+        "::app::save_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/save-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.move",
+      "summary": "Move a workspace ticket to another board column.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id/move",
+      "handler": [
+        "::app::move_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/move-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.attachment-remove",
+      "summary": "Unlink a file from a workspace issue.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id/attachments/:attachment/remove",
+      "handler": [
+        "::app::remove_ticket_attachment"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/remove-attachment.json"
+      }
+    },
+    {
+      "id": "team.categories",
+      "summary": "Let a workspace owner manage the team’s categories.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/team/categories",
+      "handler": [
+        "::app::team_categories"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/team-directory.json"
+      }
+    },
+    {
+      "id": "team.category-save",
+      "summary": "Add, edit, or remove a team category.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/team/categories",
+      "handler": [
+        "::app::save_team_category"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/category.json"
+      }
+    },
+    {
+      "id": "team.personnel",
+      "summary": "Let a workspace owner manage the team’s assignment roster.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/team/personnel",
+      "handler": [
+        "::app::team_personnel"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "schemas/team-directory.json"
+      }
+    },
+    {
+      "id": "team.person-save",
+      "summary": "Manage people listed for ticket assignment within the team.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/team/personnel",
+      "handler": [
+        "::app::save_team_person"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "schemas/personnel.json"
+      }
+    },
+    {
+      "id": "admin.categories",
+      "summary": "Manage the original shop’s ticket categories.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/admin/categories",
+      "handler": [
+        "::app::categories"
+      ],
+      "access": {
+        "permission": "app.admin"
+      },
+      "operations": {
+        "GET": "schemas/admin.json"
+      }
+    },
+    {
+      "id": "admin.category-save",
+      "summary": "Add, edit, or remove an original shop category.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/admin/categories",
+      "handler": [
+        "::app::save_category"
+      ],
+      "access": {
+        "permission": "app.admin"
+      },
+      "operations": {
+        "POST": "schemas/category.json"
+      }
+    },
+    {
+      "id": "admin.personnel",
+      "summary": "Manage the original shop’s technicians and staff access.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/admin/personnel",
+      "handler": [
+        "::app::personnel"
+      ],
+      "access": {
+        "permission": "app.admin"
+      },
+      "operations": {
+        "GET": "schemas/admin.json"
+      }
+    },
+    {
+      "id": "admin.person-save",
+      "summary": "Save an original shop personnel entry or staff grant.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/admin/personnel",
+      "handler": [
+        "::app::save_person"
+      ],
+      "access": {
+        "permission": "app.admin"
+      },
+      "operations": {
+        "POST": "schemas/personnel.json"
+      }
+    }
+  ]
+}

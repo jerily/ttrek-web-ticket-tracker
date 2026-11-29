@@ -17,7 +17,7 @@ proc ::app::ticket_form {row user scope options} {
     dict set fields revision [list N [dict getdef $row revision 1]]
     if {$editing} {set reference [ticket_reference $row]}
     set title [expr {$editing ? $reference : {New Ticket}}]
-    set action /tickets
+    set action [package_url ttrek-web-ticket-tracker /tickets]
     if {$editing} {append action / [urlencode [dict get $row public_id]]}
     set notice {}
     switch -- [dict getdef $options saved {}] {
@@ -43,10 +43,11 @@ proc ::app::ticket_form {row user scope options} {
     dict set page attachments [list L $attachments]
     dict set page attachment_removed [list BOOL [expr {[dict getdef $options saved {}] eq {attachment-removed}}]]
     set file_limit [expr {min(8, 32 - [llength $attachments])}]
+    if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {set file_limit 0}
     dict set page file_limit [list N $file_limit]
-    if {$file_limit == 0} {return [render ticket.jinja $page]}
+    if {$file_limit == 0} {return [package_render ticket.jinja $page]}
     set plan [widget collect {files_ticketfiles/picker {visibility private mode both multiple true name attachment_ids} issue_files}]
-    return [render ticket.jinja $page -widgets $plan]
+    return [package_render ticket.jinja $page -widgets $plan]
 }
 
 # Show blank intake fields with starting status and priority.
@@ -72,7 +73,7 @@ proc ::app::read_ticket {row user scope} {
     dict set fields attachments [list L [ticket_attachment_nodes $workspace [dict get $row public_id] $user]]
     dict set fields editing {BOOL 1}
     dict set fields attachment_removed {BOOL 0}
-    return [render ticket-read.jinja $fields]
+    return [package_render ticket-read.jinja $fields]
 }
 
 # Show the requested ticket, optionally prefilling a date from the day plan.
@@ -148,7 +149,7 @@ proc ::app::create_ticket {request params user} {
     dict set values created_at [dict get $values updated_at]
     persist db_execute [write_values [persist db_insert tickets] $values {category_id assignee_id estimate_start estimate_minutes}]
     save_ticket_attachments $workspace $id $user $attachments
-    redirect [workspace_url $workspace "/tickets/[urlencode $id]" {saved created} {saved}]
+    redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker "/tickets/[urlencode $id]"] {saved created} {saved}]
 }
 
 # Update the shared ticket only if its displayed revision is still current.
@@ -180,7 +181,7 @@ proc ::app::save_ticket {request params user} {
         return [respond 409 {This ticket changed while you were editing it. Reopen the ticket and try again.}]
     }
     save_ticket_attachments $workspace $id $user $attachments
-    redirect [workspace_url $workspace "/tickets/[urlencode $id]" {saved updated} {saved}]
+    redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker "/tickets/[urlencode $id]"] {saved updated} {saved}]
 }
 
 # Move only the status, without overwriting other staff edits.
@@ -206,5 +207,5 @@ proc ::app::move_ticket {request params user} {
         return [respond 409 {This ticket changed after you opened the board. Refresh the board and try again.}]
     }
     dict set body moved yes
-    redirect [workspace_url $workspace /board $body {category assignee moved}]
+    redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker /board] $body {category assignee moved}]
 }

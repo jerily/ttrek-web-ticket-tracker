@@ -36,7 +36,7 @@ proc ::app::admin_page {request user scope table} {
         removed {set notice {Entry removed from the active directory.}}
     }
     set fields [page_fields $user $scope admin [expr {$legacy ? {Admin Console} : $heading}]]
-    set root [expr {$legacy ? {/admin} : {/team}}]
+    set root [package_url ttrek-web-ticket-tracker [expr {$legacy ? {/admin} : {/team}}]]
     dict set fields directory [list S $heading]
     dict set fields is_people [list BOOL $people]
     dict set fields destination [list S "$root/$table"]
@@ -50,7 +50,7 @@ proc ::app::admin_page {request user scope table} {
     dict set fields page_number [list N $page]
     dict set fields prev [list S [expr {$page > 1 ? $page - 1 : 0}]]
     dict set fields next [list S [expr {$offset + 20 < $total && $page < 10000 ? $page + 1 : 0}]]
-    return [render admin.jinja $fields]
+    return [package_render admin.jinja $fields]
 }
 
 # Keep the original category directory behind the site's administrator grant.
@@ -85,7 +85,7 @@ proc ::app::update_directory {table workspace id values nullable} {
 
 # Keep directory returns on the active workspace after a mutation.
 proc ::app::directory_redirect {workspace table mode} {
-    set root [expr {$workspace eq {legacy} ? {/admin} : {/team}}]
+    set root [package_url ttrek-web-ticket-tracker [expr {$workspace eq {legacy} ? {/admin} : {/team}}]]
     return [redirect [workspace_url $workspace "$root/$table" [dict create saved $mode] {saved}]]
 }
 
