@@ -33,7 +33,7 @@ proc ::app::account {request params user} {
     dict set fields tickets [list L $rows]
     dict set fields total [list N $total]
     dict set fields page_number [list N $number]
-    dict set fields prev [list S [expr {$number > 1 ? [workspace_url $workspace /account [dict create page [expr {$number - 1}]] {page}] : {}}]]
-    dict set fields next [list S [expr {$offset + 20 < $total && $number < 10000 ? [workspace_url $workspace /account [dict create page [expr {$number + 1}]] {page}] : {}}]]
-    return [render account.jinja $fields]
+    dict set fields prev [list S [expr {$number > 1 ? [workspace_url $workspace [package_url ttrek-web-ticket-tracker /account] [dict create page [expr {$number - 1}]] {page}] : {}}]]
+    dict set fields next [list S [expr {$offset + 20 < $total && $number < 10000 ? [workspace_url $workspace [package_url ttrek-web-ticket-tracker /account] [dict create page [expr {$number + 1}]] {page}] : {}}]]
+    return [package_render account.jinja $fields]
 }

@@ -5,9 +5,9 @@
     <span class="workspace-badge"><img src="/_ttrek/lucide/shield-check.svg" width="16" height="16" alt="">{{ 'Administrator only' if is_legacy else 'Owner only' }}</span>
   </header>
   <nav class="tabs" aria-label="Workspace settings">
-    {% if not is_legacy %}<a href="/team{{ team_query }}"><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Team members</a>{% endif %}
-    <a href="{{ admin_prefix }}/categories{{ team_query }}"{% if not is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/tags.svg" width="18" height="18" alt="">Categories</a>
-    <a href="{{ admin_prefix }}/personnel{{ team_query }}"{% if is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Personnel</a>
+    {% if not is_legacy %}<a href="{{ team_prefix }}/team{{ team_query }}"><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Team members</a>{% endif %}
+    <a href="{{ tracker_prefix }}{{ admin_prefix }}/categories{{ team_query }}"{% if not is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/tags.svg" width="18" height="18" alt="">Categories</a>
+    <a href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}"{% if is_people %} class="active" aria-current="page"{% endif %}><img src="/_ttrek/lucide/users-round.svg" width="18" height="18" alt="">Personnel</a>
   </nav>
   {% if notice %}<p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="18" height="18" alt="">{{ notice }}</p>{% endif %}
   <div class="admin-grid">
@@ -36,7 +36,7 @@
         <label class="field" for="entry-name">{{ 'Name' if is_people else 'Category name' }} <span class="required" aria-hidden="true">*</span><input id="entry-name" name="name" value="{{ item.name }}" maxlength="80" required autocomplete="off"></label>
         {% if is_people %}
         <label class="field" for="entry-position">Position<input id="entry-position" name="position" value="{{ item.position }}" maxlength="80" placeholder="Optional"></label>
-        {% if is_legacy %}<label class="field" for="entry-account">Staff account ID<input id="entry-account" name="member_id" value="{{ item.member_id }}" maxlength="64" placeholder="Optional" autocomplete="off" spellcheck="false"><small>Ask the person to choose Copy ID on Workspaces. Linking grants Original Workshop access.</small></label>{% else %}<p class="field-note">To invite a person or change their workspace access, use <a href="/team{{ team_query }}">Team members</a>.</p>{% endif %}
+        {% if is_legacy %}<label class="field" for="entry-account">Staff account ID<input id="entry-account" name="member_id" value="{{ item.member_id }}" maxlength="64" placeholder="Optional" autocomplete="off" spellcheck="false"><small>Ask the person to choose Copy ID on Workspaces. Linking grants Original Workshop access.</small></label>{% else %}<p class="field-note">To invite a person or change their workspace access, use <a href="{{ team_prefix }}/team{{ team_query }}">Team members</a>.</p>{% endif %}
         {% else %}
         <label class="field" for="entry-description">Description<textarea id="entry-description" name="description" rows="3" maxlength="280" placeholder="Optional">{{ item.description }}</textarea></label>
         {% endif %}

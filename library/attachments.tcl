@@ -2,6 +2,7 @@
 proc ::app::selected_ticket_files {workspace body ticket_id} {
     set selection [dict getdef $body attachment_ids {}]
     if {$selection eq {}} {return {}}
+    if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {error {This tracker has no attachment library.} {} {APP INPUT}}
     set ids [split $selection ,]
     if {[llength $ids] > 8} {error {Choose up to 8 files at a time.} {} {APP INPUT}}
     set selected {}
@@ -55,8 +56,8 @@ proc ::app::ticket_attachment_nodes {workspace ticket_id user} {
         set fields [string_fields $row {public_id filename uploader_name}]
         set owner [expr {[dict get $row uploader_id] eq [dict get $user id]}]
         set url {}
-        if {$owner} {
-            set url "/issue-files/read/[urlencode [dict get $row file_id]]"
+        if {$owner && [dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {
+            set url "[package_url ttrek-web-files@ticketfiles /read]/[urlencode [dict get $row file_id]]"
         }
         dict set fields url [list S $url]
         dict set fields size [list S [file_size_label [dict get $row size_bytes]]]
@@ -78,6 +79,6 @@ proc ::app::remove_ticket_attachment {request params user} {
     set q [persist db_where [scoped [persist db_delete ticket_attachments] ticket_attachments] -expr {ticket_id = :ticket AND public_id = :attachment}]
     set result [persist db_execute $q -params [dict create workspace $workspace ticket $ticket_id attachment [dict get $params attachment]]]
     if {![dict get $result rowcount]} {return [respond 404 {Attachment not found on this issue.}]}
-    set url [workspace_url $workspace "/tickets/[urlencode $ticket_id]" {saved attachment-removed} {saved}]
+    set url [workspace_url $workspace [package_url ttrek-web-ticket-tracker "/tickets/[urlencode $ticket_id]"] {saved attachment-removed} {saved}]
     redirect "$url#attachments"
 }

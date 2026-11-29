@@ -1,6 +1,6 @@
 {% extends "base.jinja" %}
 {% block content %}
-  <a class="back-link" href="/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> Back to Ticket Board</a>
+  <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> Back to Ticket Board</a>
   <header class="page-heading"><div><span class="eyebrow">{{ ticket.reference }}</span><h1>{{ ticket.title }}</h1><p>{{ ticket.asset if ticket.asset else 'Issue details' }}</p></div><span class="workspace-badge"><img src="/_ttrek/lucide/lock-keyhole.svg" width="16" height="16" alt=""> Read-only access</span></header>
   <div class="form-grid">
     <div class="form-stack">

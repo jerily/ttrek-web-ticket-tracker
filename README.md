@@ -1,7 +1,20 @@
 # ttrek-web-ticket-tracker
 
-A private collection of safe Tcl handlers, templates, OpenAPI operations and tpersist tables for scoped ticket tracking. Load the package in a trusted launcher and compose resources from `$::ttrek::web::tracker::root`. See Example SAAS for the board, ticket, search, day plan, assignments and directory routes.
+Mount the account, team, and ticket packages in the application’s `app.json`. The tracker manifest declares 18 routes with their methods, access checks and request schemas.
 
-The application supplies workspace authorization (`workspace_scope`, `workspace_denied`, `owner_scope`, `owner_denied`, `can_edit`), workspace URLs, and common page fields. The tracker uses the team membership directory for assignments and a private file mount named `ticketfiles` at `/issue-files` for attachments. Supply a `base.jinja` layout with a content block. Apply `sql/workshop.json` and the team schema before dispatch; writable handlers run in one database transaction.
+```json
+"mounts": [
+  {"package": "ttrek-web-user", "prefix": "/user"},
+  {"package": "ttrek-web-team", "prefix": "/people"},
+  {"package": "ttrek-web-ticket-tracker", "prefix": "/desk"},
+  {"package": "ttrek-web-files", "id": "ticketfiles", "prefix": "/uploads"}
+]
+```
+
+With this configuration a member opens `/desk/board?team=WORKSPACE_ID` and creates an issue at `/desk/tickets/new?team=WORKSPACE_ID`. Use a root prefix to retain `/board` and `/tickets`. The optional `ticketfiles` mount enables private attachments. The tracker gets its file URLs from the configured mount prefix.
+
+The hosted runtime installs the package's safe handlers, templates, schemas and SQL. Standalone launchers call `::ttrek::web::tracker::mount -prefix /desk` for the package root and planned routes. Handlers run in the same scoped database transaction as other application routes.
+
+Team membership controls workspace access. Applications can override the safe policy procedures documented in `app.json`, including `workspace_scope`, `workspace_denied` and `can_edit`. The default directory hook maintains a personnel entry for each enrolled member. Example SAAS overrides workspace access to account for billing and suspension.
 
 Ticket references use a per-workspace counter. Updates and board moves check the submitted revision. Removing a member or category preserves earlier tickets. Full-text searches, day plans and historical assignments are scoped to the authorized workspace.

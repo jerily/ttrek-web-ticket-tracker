@@ -55,7 +55,7 @@ proc ::app::board_fields {user scope filters} {
         lappend columns [list M [dict create id [list S $status] label [list S $label] icon [list S $icon] \
             empty [list S $empty] total [list N $count] rows [list L $rows] \
             more [list N [expr {$count - [llength $rows]}]] \
-            href [list S [workspace_url $workspace /search $filters_for_stage {status category assignee}]]]]
+            href [list S [workspace_url $workspace [package_url ttrek-web-ticket-tracker /search] $filters_for_stage {status category assignee}]]]]
     }
     dict set fields metrics [list L $metrics]
     dict set fields columns [list L $columns]
@@ -66,7 +66,7 @@ proc ::app::board_fields {user scope filters} {
 proc ::app::board {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    render board.jinja [board_fields $user $scope [dict getdef $request input query {}]]
+    package_render board.jinja [board_fields $user $scope [dict getdef $request input query {}]]
 }
 
 # Apply indexed search or an exact reference within the already scoped query.
@@ -120,14 +120,14 @@ proc ::app::search {request params user} {
     set prev {}
     set next {}
     if {$page > 1} {
-        set prev [workspace_url $workspace /search [dict replace $filters page [expr {$page - 1}]] {q status category assignee page}]
+        set prev [workspace_url $workspace [package_url ttrek-web-ticket-tracker /search] [dict replace $filters page [expr {$page - 1}]] {q status category assignee page}]
     }
     if {$start + 20 < $total && $page < 10000} {
-        set next [workspace_url $workspace /search [dict replace $filters page [expr {$page + 1}]] {q status category assignee page}]
+        set next [workspace_url $workspace [package_url ttrek-web-ticket-tracker /search] [dict replace $filters page [expr {$page + 1}]] {q status category assignee page}]
     }
     dict set fields prev [list S $prev]
     dict set fields next [list S $next]
-    return [render search.jinja $fields]
+    return [package_render search.jinja $fields]
 }
 
 # Turn this workspace's estimates into a timed agenda plus a priority queue.
@@ -190,5 +190,5 @@ proc ::app::day_plan {request params user} {
     dict set fields page_number [list N $page]
     dict set fields prev [list S [expr {$page > 1 ? $page - 1 : 0}]]
     dict set fields next [list S [expr {$offset + 30 < [dict get $totals total] && $page < 10000 ? $page + 1 : 0}]]
-    return [render day-plan.jinja $fields]
+    return [package_render day-plan.jinja $fields]
 }
