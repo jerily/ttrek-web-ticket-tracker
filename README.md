@@ -18,3 +18,7 @@ The hosted runtime installs the package's safe handlers, templates, schemas and 
 Team membership controls workspace access. Applications can override the safe policy procedures documented in `app.json`, including `workspace_scope`, `workspace_denied` and `can_edit`. The default directory hook maintains a personnel entry for each enrolled member. Example SAAS overrides workspace access to account for billing and suspension.
 
 Ticket references use a per-workspace counter. Updates and board moves check the submitted revision. Removing a member or category preserves earlier tickets. Full-text searches, day plans and historical assignments are scoped to the authorized workspace.
+
+## Generated app handlers
+
+Read the package’s command signatures, permissions, and examples in the [handler command reference](docs/ttrek-web-ticket-tracker.md).

@@ -209,3 +209,87 @@ proc ::app::move_ticket {request params user} {
     dict set body moved yes
     redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker /board] $body {category assignee moved}]
 }
+
+# Resolve a workspace through the application's route policy, including a default legacy board.
+proc ::app::tracker_scope {request user workspace} {
+    dict set request input query team $workspace
+    set scope [workspace_scope $request $user]
+    if {$workspace eq "legacy" && $scope eq {}} {
+        dict unset request input query team
+        set scope [workspace_scope $request $user]
+    }
+    if {[dict getdef $scope workspace_id {}] eq $workspace} {return $scope}
+    return {}
+}
+
+proc ::app::tracker_page {args} {
+    if {![llength $args]} {return 1}
+    set page [lindex $args 0]
+    if {[llength $args] != 1 || ![string is integer -strict $page] || $page < 1 || $page > 10000} {
+        throw {TTREK DATA 422} "Expected a page number from 1 to 10000."
+    }
+    return $page
+}
+
+# Page through the member's active memberships and apply the same policy as opening a board.
+proc ::app::tracker_workspaces {request user page} {
+    set q [persist db_select team_memberships -columns workspace_id]
+    set q [persist db_where $q -expr {member_id = :member AND active = 1 AND workspace_id <> 'legacy'}]
+    set q [persist db_order_by $q -expr {id ASC}]
+    set q [persist db_offset [persist db_limit $q 11] [expr {($page - 1) * 10}]]
+    set candidates [dict get [persist db_execute $q -params [dict create member [dict get $user id]]] rows]
+    set ids [lmap row [lrange $candidates 0 9] {dict get $row workspace_id}]
+    if {$page == 1} {set ids [linsert $ids 0 legacy]}
+    set rows {}
+    foreach id $ids {
+        set scope [tracker_scope $request $user $id]
+        if {$scope ne {}} {
+            lappend rows [dict create workspace_id $id name [dict get $scope name] role [dict get $scope role]]
+        }
+    }
+    return [dict create workspaces $rows next_page [expr {[llength $candidates] > 10 ? $page + 1 : {}}]]
+}
+
+# Structured ticket operations share the route's workspace policy and revision guard.
+proc ::app::ticket_tracker_command {request user operation args} {
+    if {$operation eq "list-workspaces"} {
+        return [tracker_workspaces $request $user [tracker_page {*}$args]]
+    }
+    set args [lassign $args workspace]
+    if {$workspace eq {}} {throw {TTREK DATA 422} "Expected a workspace ID."}
+    set scope [tracker_scope $request $user $workspace]
+    if {$scope eq {}} {throw {TTREK DATA 403} "Workspace access required."}
+    if {$operation eq "list-issues"} {
+        set page [tracker_page {*}$args]
+        set q [scoped [ticket_query] tickets]
+        set q [persist db_order_by $q -expr {tickets.id DESC}]
+        set q [persist db_offset [persist db_limit $q 20] [expr {($page-1)*20}]]
+        return [dict get [persist db_execute $q -params [dict create workspace $workspace]] rows]
+    }
+    lassign $args id value revision
+    if {$operation eq "get" && [llength $args] == 1} {
+        set row [find_row tickets $workspace $id]
+        if {$row eq {}} {throw {TTREK DATA 404} "Ticket not found."}
+        return $row
+    }
+    if {$operation ni {assign move} || [llength $args] != 3 || ![string is integer -strict $revision] || $revision < 0} {
+        throw {TTREK DATA 422} "Expected ticket ID, new value and current revision."
+    }
+    if {[dict getdef $request method {}] ne "POST" || ![can_edit $scope]} {throw {TTREK DATA 403} "Ticket edit access required."}
+    if {[find_row tickets $workspace $id] eq {}} {throw {TTREK DATA 404} "Ticket not found."}
+    if {$operation eq "assign"} {
+        if {$value ne {} && ![dict getdef [find_row personnel $workspace $value] active 0]} {throw {TTREK DATA 422} "Choose an active technician."}
+        set values [dict create assignee_id $value]
+    } else {
+        if {$value ni [lmap stage [stages] {lindex $stage 0}]} {throw {TTREK DATA 422} "Unknown ticket status."}
+        set values [dict create status $value]
+    }
+    dict set values revision [expr {$revision+1}]
+    dict set values updated_at [clock format [clock seconds] -format %Y-%m-%dT%H:%M:%S]
+    set q [write_values [persist db_update tickets] $values {assignee_id}]
+    set q [persist db_where [scoped $q tickets] -expr {public_id = :id AND revision = :revision}]
+    if {![dict get [persist db_execute $q -params [dict create workspace $workspace id $id revision $revision]] rowcount]} {
+        throw {TTREK DATA 409} "The ticket changed. Reload and try again."
+    }
+    return [dict get $values revision]
+}
