@@ -250,8 +250,34 @@ proc ::app::tracker_workspaces {request user page} {
     return [dict create workspaces $rows next_page [expr {[llength $candidates] > 10 ? $page + 1 : {}}]]
 }
 
+# Creation is idempotent for a given owner and trimmed name. The caller's
+# request transaction also covers membership and the assignment directory.
+proc ::app::tracker_create_workspace {request user name token} {
+    if {[dict get $request method] ne "POST" || ![csrf verify $token]} {
+        throw {TTREK DATA 403} "Creating a workspace requires a verified form submission."
+    }
+    set name [string trim $name]
+    if {$name eq {} || [string length $name] > 80} {throw {TTREK DATA 422} "Enter a workspace name of 1 to 80 characters."}
+    set owner [dict get $user id]
+    set id [public_id team]
+    set values [dict create public_id $id owner_id $owner name $name]
+    set insert [persist db_values [persist db_insert tracker_workspaces] $values]
+    set inserted [persist db_execute [persist db_on_conflict $insert {owner_id name} {}]]
+    if {![dict get $inserted rowcount]} {
+        set q [persist db_where [persist db_select tracker_workspaces -columns public_id] -expr {owner_id = :owner AND name = :name}]
+        set existing [persist db_execute $q -params [dict create owner $owner name $name]]
+        set id [dict get [lindex [dict get $existing rows] 0] public_id]
+    }
+    enroll_workspace $id $user owner
+    return $id
+}
+
 # Structured ticket operations share the route's workspace policy and revision guard.
 proc ::app::ticket_tracker_command {request user operation args} {
+    if {$operation eq "create-workspace"} {
+        if {[llength $args] != 2} {throw {TTREK DATA 422} "Expected a workspace name and CSRF token."}
+        return [tracker_create_workspace $request $user {*}$args]
+    }
     if {$operation eq "list-workspaces"} {
         return [tracker_workspaces $request $user [tracker_page {*}$args]]
     }

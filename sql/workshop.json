@@ -2,6 +2,16 @@
   "version": 1,
   "tables": [
     {
+      "name": "tracker_workspaces",
+      "columns": {
+        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
+        "public_id": {"type":"text", "not_null":true, "unique":true},
+        "owner_id": {"type":"text", "not_null":true},
+        "name": {"type":"text", "not_null":true}
+      },
+      "unique": [["owner_id", "name"]]
+    },
+    {
       "name": "workspace_counters",
       "columns": {
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
