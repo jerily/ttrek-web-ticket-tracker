@@ -2,17 +2,17 @@
 proc ::app::selected_ticket_files {workspace body ticket_id} {
     set selection [dict getdef $body attachment_ids {}]
     if {$selection eq {}} {return {}}
-    if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {error {This tracker has no attachment library.} {} {APP INPUT}}
+    if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {error [package_text ttrek-web-ticket-tracker this_tracker_has_no_attachment_library] {} {APP INPUT}}
     set ids [split $selection ,]
-    if {[llength $ids] > 8} {error {Choose up to 8 files at a time.} {} {APP INPUT}}
+    if {[llength $ids] > 8} {error [package_text ttrek-web-ticket-tracker choose_up_to_8_files_at_a_time] {} {APP INPUT}}
     set selected {}
     foreach id $ids {
         if {![regexp {^file_[A-Za-z0-9]{27}$} $id]} {
-            error {Pick the attachments from your file library and try again.} {} {APP INPUT}
+            error [package_text ttrek-web-ticket-tracker pick_the_attachments_from_your_file_library_and_try] {} {APP INPUT}
         }
         if {[dict exists $selected $id]} {continue}
         if {[catch {files get ticketfiles $id} file] || ![dict exists $file id]} {
-            error {A selected file is unavailable. Pick a file you own and try again.} {} {APP INPUT}
+            error [package_text ttrek-web-ticket-tracker a_selected_file_is_unavailable_pick_a_file_you] {} {APP INPUT}
         }
         dict set selected $id $file
     }
@@ -21,7 +21,7 @@ proc ::app::selected_ticket_files {workspace body ticket_id} {
         set existing [dict get [persist db_execute [persist db_limit $q 32] -params [dict create workspace $workspace ticket $ticket_id]] rows]
         foreach row $existing {dict unset selected [dict get $row file_id]}
         if {[llength $existing] + [dict size $selected] > 32} {
-            error {An issue can hold up to 32 attachments. Remove a link before adding more.} {} {APP INPUT}
+            error [package_text ttrek-web-ticket-tracker an_issue_can_hold_up_to_32_attachments_remove] {} {APP INPUT}
         }
     }
     return [dict values $selected]
@@ -70,15 +70,15 @@ proc ::app::ticket_attachment_nodes {workspace ticket_id user} {
 proc ::app::remove_ticket_attachment {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    if {![can_edit $scope]} {return [respond 403 {Viewers cannot remove ticket attachments.}]}
+    if {![can_edit $scope]} {return [respond 403 [package_text ttrek-web-ticket-tracker viewers_cannot_remove_ticket_attachments]]}
     set workspace [dict get $scope workspace_id]
     if {![csrf verify [dict get $request input body csrf]]} {
-        return [respond 403 {Reload the ticket and try again.}]
+        return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_ticket_and_try_again]]
     }
     set ticket_id [dict get $params id]
     set q [persist db_where [scoped [persist db_delete ticket_attachments] ticket_attachments] -expr {ticket_id = :ticket AND public_id = :attachment}]
     set result [persist db_execute $q -params [dict create workspace $workspace ticket $ticket_id attachment [dict get $params attachment]]]
-    if {![dict get $result rowcount]} {return [respond 404 {Attachment not found on this issue.}]}
+    if {![dict get $result rowcount]} {return [respond 404 [package_text ttrek-web-ticket-tracker attachment_not_found_on_this_issue]]}
     set url [workspace_url $workspace [package_url ttrek-web-ticket-tracker "/tickets/[urlencode $ticket_id]"] {saved attachment-removed} {saved}]
     redirect "$url#attachments"
 }

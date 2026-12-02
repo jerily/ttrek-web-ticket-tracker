@@ -27,7 +27,7 @@ proc ::app::account {request params user} {
             lappend rows [ticket_node $row]
         }
     }
-    set fields [page_fields $user $scope account Account]
+    set fields [page_fields $user $scope account [package_text ttrek-web-ticket-tracker account]]
     dict set fields member_id [list S $member]
     dict set fields person_name [list S [dict getdef $person name {}]]
     dict set fields tickets [list L $rows]
@@ -35,5 +35,5 @@ proc ::app::account {request params user} {
     dict set fields page_number [list N $number]
     dict set fields prev [list S [expr {$number > 1 ? [workspace_url $workspace [package_url ttrek-web-ticket-tracker /account] [dict create page [expr {$number - 1}]] {page}] : {}}]]
     dict set fields next [list S [expr {$offset + 20 < $total && $number < 10000 ? [workspace_url $workspace [package_url ttrek-web-ticket-tracker /account] [dict create page [expr {$number + 1}]] {page}] : {}}]]
-    return [package_render account.jinja $fields]
+    return [package_render ttrek-web-ticket-tracker account.jinja $fields]
 }

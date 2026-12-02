@@ -6,10 +6,10 @@ proc ::app::admin_page {request user scope table} {
     set editing [dict getdef $filters edit {}]
     set row [find_row $table $workspace $editing]
     if {$editing ne {} && ($row eq {} || ![dict get $row active])} {
-        return [respond 404 {This entry is no longer in the active directory.}]
+        return [respond 404 [package_text ttrek-web-ticket-tracker this_entry_is_no_longer_in_the_active_directory]]
     }
     set people [expr {$table eq {personnel}}]
-    set heading [expr {$people ? {Personnel} : {Categories}}]
+    set heading [expr {$people ? [package_text ttrek-web-ticket-tracker personnel] : [package_text ttrek-web-ticket-tracker categories]}]
     set page [dict getdef $filters page 1]
     set offset [expr {($page - 1) * 20}]
     set bindings [dict create workspace $workspace]
@@ -31,11 +31,11 @@ proc ::app::admin_page {request user scope table} {
     }
     set notice {}
     switch -- [dict getdef $filters saved {}] {
-        added {set notice {Entry added.}}
-        updated {set notice {Changes saved.}}
-        removed {set notice {Entry removed from the active directory.}}
+        added {set notice [package_text ttrek-web-ticket-tracker entry_added]}
+        updated {set notice [package_text ttrek-web-ticket-tracker changes_saved]}
+        removed {set notice [package_text ttrek-web-ticket-tracker entry_removed_from_the_active_directory]}
     }
-    set fields [page_fields $user $scope admin [expr {$legacy ? {Admin Console} : $heading}]]
+    set fields [page_fields $user $scope admin [expr {$legacy ? [package_text ttrek-web-ticket-tracker admin_console] : $heading}]]
     set root [package_url ttrek-web-ticket-tracker [expr {$legacy ? {/admin} : {/team}}]]
     dict set fields directory [list S $heading]
     dict set fields is_people [list BOOL $people]
@@ -50,7 +50,7 @@ proc ::app::admin_page {request user scope table} {
     dict set fields page_number [list N $page]
     dict set fields prev [list S [expr {$page > 1 ? $page - 1 : 0}]]
     dict set fields next [list S [expr {$offset + 20 < $total && $page < 10000 ? $page + 1 : 0}]]
-    return [package_render admin.jinja $fields]
+    return [package_render ttrek-web-ticket-tracker admin.jinja $fields]
 }
 
 # Keep the original category directory behind the site's administrator grant.
@@ -92,19 +92,19 @@ proc ::app::directory_redirect {workspace table mode} {
 # Within the selected workspace, archive categories without changing historical tickets.
 proc ::app::save_scoped_category {request workspace} {
     set body [dict get $request input body]
-    if {![csrf verify [dict get $body csrf]]} {return [respond 403 {Reload the form and try again.}]}
+    if {![csrf verify [dict get $body csrf]]} {return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_form_and_try_again]]}
     set mode [dict get $body mode]
     set id [dict getdef $body item_id {}]
     if {$mode ne {add}} {
         set existing [find_row categories $workspace $id]
-        if {$existing eq {} || ![dict get $existing active]} {return [respond 404 {Category not found.}]}
+        if {$existing eq {} || ![dict get $existing active]} {return [respond 404 [package_text ttrek-web-ticket-tracker category_not_found]]}
     }
     if {$mode eq {remove}} {
         update_directory categories $workspace $id [dict create active 0] {}
         return [directory_redirect $workspace categories removed]
     }
     set name [string trim [dict getdef $body name {}]]
-    if {$name eq {}} {return [respond 422 {Enter a category name.}]}
+    if {$name eq {}} {return [respond 422 [package_text ttrek-web-ticket-tracker enter_a_category_name]]}
     set key [string tolower $name]
     if {$workspace ne {legacy}} {set key "${workspace}:$key"}
     set q [persist db_where [scoped [persist db_select categories] categories] -expr {name_key = :key}]
@@ -116,14 +116,14 @@ proc ::app::save_scoped_category {request workspace} {
             dict set values workspace_id $workspace
             persist db_execute [write_values [persist db_insert categories] $values {}]
         } elseif {[dict get $duplicate active]} {
-            return [respond 409 {That category already exists. Edit it from the category list.}]
+            return [respond 409 [package_text ttrek-web-ticket-tracker that_category_already_exists_edit_it_from_the_category]]
         } else {
             update_directory categories $workspace [dict get $duplicate public_id] $values {}
         }
         return [directory_redirect $workspace categories added]
     }
     if {$duplicate ne {} && [dict get $duplicate public_id] ne $id} {
-        return [respond 409 {That name belongs to another category. Choose a different name.}]
+        return [respond 409 [package_text ttrek-web-ticket-tracker that_name_belongs_to_another_category_choose_a_different]]
     }
     update_directory categories $workspace $id $values {}
     return [directory_redirect $workspace categories updated]
@@ -150,36 +150,36 @@ proc ::app::person_is_linked {workspace person} {
 # Save roster details; only the original shop still uses a host-level staff grant.
 proc ::app::save_scoped_person {request workspace} {
     set body [dict get $request input body]
-    if {![csrf verify [dict get $body csrf]]} {return [respond 403 {Reload the form and try again.}]}
+    if {![csrf verify [dict get $body csrf]]} {return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_form_and_try_again]]}
     set legacy [expr {$workspace eq {legacy}}]
     set mode [dict get $body mode]
     set id [dict getdef $body item_id {}]
     set old_member {}
     if {$mode ne {add}} {
         set existing [find_row personnel $workspace $id]
-        if {$existing eq {} || ![dict get $existing active]} {return [respond 404 {Person not found.}]}
+        if {$existing eq {} || ![dict get $existing active]} {return [respond 404 [package_text ttrek-web-ticket-tracker person_not_found]]}
         set old_member [dict getdef $existing member_id {}]
     }
     if {$mode eq {remove}} {
-        if {!$legacy && [person_is_linked $workspace $id]} {return [respond 409 {Remove a linked account from Team members instead.}]}
+        if {!$legacy && [person_is_linked $workspace $id]} {return [respond 409 [package_text ttrek-web-ticket-tracker remove_a_linked_account_from_team_members_instead]]}
         if {$legacy && $old_member ne {}} {accounts remove_group_member staff $old_member}
         update_directory personnel $workspace $id [dict create active 0 member_id {}] {member_id}
         return [directory_redirect $workspace personnel removed]
     }
     set name [string trim [dict getdef $body name {}]]
-    if {$name eq {}} {return [respond 422 {Enter a name for this person.}]}
+    if {$name eq {}} {return [respond 422 [package_text ttrek-web-ticket-tracker enter_a_name_for_this_person]]}
     set member [string trim [dict getdef $body member_id {}]]
-    if {!$legacy && $member ne {}} {return [respond 422 {Use Team members to invite an account.}]}
+    if {!$legacy && $member ne {}} {return [respond 422 [package_text ttrek-web-ticket-tracker use_team_members_to_invite_an_account]]}
     if {$legacy && $member ne $old_member} {
         if {$member ne {}} {
             if {![regexp {^user_[A-Za-z0-9]{27}$} $member]} {
-                return [respond 422 {Use the account ID shown when the staff member signs in to Example SAAS.}]
+                return [respond 422 [package_text ttrek-web-ticket-tracker use_the_account_id_shown_when_the_staff_member]]
             }
             set q [persist db_where [scoped [persist db_select personnel -columns {public_id}] personnel] -expr {member_id = :member}]
             set links [dict get [persist db_execute $q -params [dict create workspace $workspace member $member]] rows]
-            if {[llength $links]} {return [respond 409 {That account is already linked to another person.}]}
+            if {[llength $links]} {return [respond 409 [package_text ttrek-web-ticket-tracker that_account_is_already_linked_to_another_person]]}
             if {[catch {accounts add_group_member staff $member}]} {
-                return [respond 422 {Could not link that account. Ask the staff member to verify their account and copy their account ID again.}]
+                return [respond 422 [package_text ttrek-web-ticket-tracker could_not_link_that_account_ask_the_staff_member]]
             }
         }
         if {$old_member ne {}} {accounts remove_group_member staff $old_member}

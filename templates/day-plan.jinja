@@ -1,60 +1,60 @@
-{% extends "base.jinja" %}
-{% block content %}
+{% extends "layout-base.jinja" %}
+{% block content %}{% include "widgets.jinja" %}
   <header class="page-heading">
-    <div><span class="eyebrow">WORKSHOP SCHEDULE</span><h1>Day Plan</h1><p>See what’s booked, catch slipping estimates, and decide what to tackle next.</p></div>
-    {% if can_edit %}<a class="button button-primary" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="/_ttrek/lucide/plus.svg" width="19" height="19" alt="">New Ticket</a>{% endif %}
+    <div><span class="eyebrow">{{ widget("ticket_tracker_ui:workshop_schedule") }}</span><h1>{{ widget("ticket_tracker_ui:day_plan") }}</h1><p>{{ widget("ticket_tracker_ui:see_what_s_booked_catch_slipping_estimates_and_decide") }}</p></div>
+    {% if can_edit %}<a class="button button-primary" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="/_ttrek/lucide/plus.svg" width="19" height="19" alt="">{{ widget("ticket_tracker_ui:new_ticket") }}</a>{% endif %}
   </header>
   <div class="date-toolbar panel">
-    <div class="selected-date"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-days.svg" width="20" height="20" alt=""></span><div><strong><time datetime="{{ date }}">{{ date_label }}</time></strong><span>{{ 'Today · UTC' if is_today else 'UTC shop schedule' }}</span></div></div>
-    <form class="date-controls" method="get" action="{{ tracker_prefix }}/day-plan" aria-label="Select a planning date">
+    <div class="selected-date"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-days.svg" width="20" height="20" alt=""></span><div><strong><time datetime="{{ date }}">{{ date_label }}</time></strong><span>{{ widget("ticket_tracker_ui:today_utc") if is_today else widget("ticket_tracker_ui:utc_shop_schedule") }}</span></div></div>
+    <form class="date-controls" method="get" action="{{ tracker_prefix }}/day-plan" aria-label="{{ widget("ticket_tracker_ui:select_a_planning_date") }}">
       {% if team_id %}<input type="hidden" name="team" value="{{ team_id }}">{% endif %}
-      {% if previous_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ previous_day }}{{ team_suffix }}" aria-label="Previous day"><img src="/_ttrek/lucide/chevron-left.svg" width="18" height="18" alt=""></a>{% endif %}
-      <label for="plan-date" class="sr-only">Planning date (UTC)</label><input id="plan-date" type="date" name="date" value="{{ date }}" required>
-      <button class="button button-small button-quiet" type="submit">Go</button>
-      {% if next_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ next_day }}{{ team_suffix }}" aria-label="Next day"><img src="/_ttrek/lucide/chevron-right.svg" width="18" height="18" alt=""></a>{% endif %}
-      <a class="button button-small button-tonal" href="{{ tracker_prefix }}/day-plan{{ team_query }}">Today</a>
+      {% if previous_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ previous_day }}{{ team_suffix }}" aria-label="{{ widget("ticket_tracker_ui:previous_day") }}"><img src="/_ttrek/lucide/chevron-left.svg" width="18" height="18" alt=""></a>{% endif %}
+      <label for="plan-date" class="sr-only">{{ widget("ticket_tracker_ui:planning_date_utc") }}</label><input id="plan-date" type="date" name="date" value="{{ date }}" required>
+      <button class="button button-small button-quiet" type="submit">{{ widget("ticket_tracker_ui:go") }}</button>
+      {% if next_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ next_day }}{{ team_suffix }}" aria-label="{{ widget("ticket_tracker_ui:next_day") }}"><img src="/_ttrek/lucide/chevron-right.svg" width="18" height="18" alt=""></a>{% endif %}
+      <a class="button button-small button-tonal" href="{{ tracker_prefix }}/day-plan{{ team_query }}">{{ widget("ticket_tracker_ui:today") }}</a>
     </form>
   </div>
 
-  <div class="metrics metrics-three" aria-label="Selected day at a glance">
-    <div class="metric"><span class="metric-icon theme-purple"><img src="/_ttrek/lucide/calendar-check.svg" width="21" height="21" alt=""></span><div><p>Scheduled tickets</p><strong>{{ agenda_count }}</strong></div></div>
-    <div class="metric"><span class="metric-icon theme-blue"><img src="/_ttrek/lucide/clock.svg" width="21" height="21" alt=""></span><div><p>Estimated work time</p><strong>{{ estimated_work }}</strong></div></div>
-    <div class="metric"><span class="metric-icon theme-amber"><img src="/_ttrek/lucide/user-round.svg" width="21" height="21" alt=""></span><div><p>Unassigned on this day</p><strong>{{ unassigned }}</strong></div></div>
+  <div class="metrics metrics-three" aria-label="{{ widget("ticket_tracker_ui:selected_day_at_a_glance") }}">
+    <div class="metric"><span class="metric-icon theme-purple"><img src="/_ttrek/lucide/calendar-check.svg" width="21" height="21" alt=""></span><div><p>{{ widget("ticket_tracker_ui:scheduled_tickets") }}</p><strong>{{ agenda_count }}</strong></div></div>
+    <div class="metric"><span class="metric-icon theme-blue"><img src="/_ttrek/lucide/clock.svg" width="21" height="21" alt=""></span><div><p>{{ widget("ticket_tracker_ui:estimated_work_time") }}</p><strong>{{ estimated_work }}</strong></div></div>
+    <div class="metric"><span class="metric-icon theme-amber"><img src="/_ttrek/lucide/user-round.svg" width="21" height="21" alt=""></span><div><p>{{ widget("ticket_tracker_ui:unassigned_on_this_day") }}</p><strong>{{ unassigned }}</strong></div></div>
   </div>
 
   <div class="planning-grid">
     <section class="panel" aria-labelledby="agenda-heading">
-      <div class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-clock.svg" width="20" height="20" alt=""></span><div><h2 id="agenda-heading">Agenda</h2><p>Ordered by estimated start time.</p></div></div>
+      <div class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-clock.svg" width="20" height="20" alt=""></span><div><h2 id="agenda-heading">{{ widget("ticket_tracker_ui:agenda") }}</h2><p>{{ widget("ticket_tracker_ui:ordered_by_estimated_start_time") }}</p></div></div>
       {% if agenda %}
       <ol class="agenda-list">
         {% for ticket in agenda %}
         <li class="agenda-row">
-          <div class="agenda-time"><time datetime="{{ ticket.estimate_start }}Z">{{ ticket.time_start }}</time><span>{{ ticket.time_end if ticket.time_end else 'No end time' }}</span>{% if ticket.overdue %}<span class="passed-estimate">Estimate passed</span>{% endif %}</div>
-          <div class="agenda-ticket"><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a><small>{{ ticket.assignee_name if ticket.assignee_name else 'Unassigned' }}{% if ticket.removed_assignee %} (removed){% endif %}{% if ticket.duration %} · {{ ticket.duration }}{% endif %}</small></div>
+          <div class="agenda-time"><time datetime="{{ ticket.estimate_start }}Z">{{ ticket.time_start }}</time><span>{{ ticket.time_end if ticket.time_end else widget("ticket_tracker_ui:no_end_time") }}</span>{% if ticket.overdue %}<span class="passed-estimate">{{ widget("ticket_tracker_ui:estimate_passed_2") }}</span>{% endif %}</div>
+          <div class="agenda-ticket"><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a><small>{{ ticket.assignee_name if ticket.assignee_name else widget("ticket_tracker_ui:unassigned") }}{% if ticket.removed_assignee %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}{% if ticket.duration %} · {{ ticket.duration }}{% endif %}</small></div>
           <span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span>
         </li>
         {% endfor %}
       </ol>
       {% else %}
-      <div class="panel-empty"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-days.svg" width="23" height="23" alt=""></span><h3>{{ 'No tickets on this page' if agenda_count else 'Nothing scheduled for this day' }}</h3><p>{{ 'Add or update a ticket’s estimated start to put it on the agenda.' if can_edit else 'Tickets appear here when a technician sets an estimated start.' }}</p></div>
+      <div class="panel-empty"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/calendar-days.svg" width="23" height="23" alt=""></span><h3>{{ widget("ticket_tracker_ui:no_tickets_on_this_page") if agenda_count else widget("ticket_tracker_ui:nothing_scheduled_for_this_day") }}</h3><p>{{ widget("ticket_tracker_ui:add_or_update_a_ticket_s_estimated_start_to") if can_edit else widget("ticket_tracker_ui:tickets_appear_here_when_a_technician_sets_an_estimated") }}</p></div>
       {% endif %}
-      {% if prev != '0' or next != '0' %}<nav class="pager" aria-label="Agenda pages">{% if prev != '0' %}<a class="button button-small button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ date }}&amp;page={{ prev }}{{ team_suffix }}">Previous</a>{% endif %}<span>Page {{ page_number }}</span>{% if next != '0' %}<a class="button button-small button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ date }}&amp;page={{ next }}{{ team_suffix }}">Next</a>{% endif %}</nav>{% endif %}
+      {% if prev != '0' or next != '0' %}<nav class="pager" aria-label="{{ widget("ticket_tracker_ui:agenda_pages") }}">{% if prev != '0' %}<a class="button button-small button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ date }}&amp;page={{ prev }}{{ team_suffix }}">{{ widget("ticket_tracker_ui:previous") }}</a>{% endif %}<span>{{ widget("ticket_tracker_ui:page_page_number") | replace("%page_number%", page_number | e) }}</span>{% if next != '0' %}<a class="button button-small button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ date }}&amp;page={{ next }}{{ team_suffix }}">{{ widget("ticket_tracker_ui:next") }}</a>{% endif %}</nav>{% endif %}
     </section>
     <section class="panel" aria-labelledby="queue-heading">
-      <div class="panel-head"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/list-todo.svg" width="20" height="20" alt=""></span><div><h2 id="queue-heading">Needs scheduling <span class="count-chip">{{ backlog_count }}</span></h2><p>Open tickets with no estimate or an earlier start. Highest priority first.</p></div></div>
+      <div class="panel-head"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/list-todo.svg" width="20" height="20" alt=""></span><div><h2 id="queue-heading">{{ widget("ticket_tracker_ui:needs_scheduling") }} <span class="count-chip">{{ backlog_count }}</span></h2><p>{{ widget("ticket_tracker_ui:open_tickets_with_no_estimate_or_an_earlier_start") }}</p></div></div>
       {% if queue %}
       <ul class="queue-list">
         {% for ticket in queue %}
         <li>
           <div class="queue-top"><span class="ticket-ref">{{ ticket.reference }}</span><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></div>
           <a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>
-          <div class="queue-foot"><small>{{ ticket.estimate_label if ticket.estimate_start else 'No estimate' }}</small>{% if can_edit %}<a class="text-link" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}?plan={{ date }}{{ team_suffix }}#scheduling" aria-label="Plan ticket {{ ticket.reference }}">Plan <img src="/_ttrek/lucide/arrow-right.svg" width="14" height="14" alt=""></a>{% endif %}</div>
+          <div class="queue-foot"><small>{{ ticket.estimate_label if ticket.estimate_start else widget("ticket_tracker_ui:no_estimate") }}</small>{% if can_edit %}<a class="text-link" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}?plan={{ date }}{{ team_suffix }}#scheduling" aria-label="{{ widget("ticket_tracker_ui:plan_ticket_reference") | replace("%reference%", ticket.reference | e) }}">{{ widget("ticket_tracker_ui:plan") }} <img src="/_ttrek/lucide/arrow-right.svg" width="14" height="14" alt=""></a>{% endif %}</div>
         </li>
         {% endfor %}
       </ul>
-      {% if more_backlog %}<div class="panel-note">Showing the first 12 of {{ backlog_count }} tickets. <a href="{{ tracker_prefix }}/search{{ team_query }}">Find another ticket</a>.</div>{% endif %}
+      {% if more_backlog %}<div class="panel-note">{{ widget("ticket_tracker_ui:showing_the_first_12_of_backlog_count_tickets") | replace("%backlog_count%", backlog_count | e) }} <a href="{{ tracker_prefix }}/search{{ team_query }}">{{ widget("ticket_tracker_ui:find_another_ticket") }}</a>.</div>{% endif %}
       {% else %}
-      <div class="panel-empty"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/list-checks.svg" width="23" height="23" alt=""></span><h3>No tickets to schedule</h3><p>Unplanned jobs and earlier open estimates will appear here.</p></div>
+      <div class="panel-empty"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/list-checks.svg" width="23" height="23" alt=""></span><h3>{{ widget("ticket_tracker_ui:no_tickets_to_schedule") }}</h3><p>{{ widget("ticket_tracker_ui:unplanned_jobs_and_earlier_open_estimates_will_appear_here") }}</p></div>
       {% endif %}
     </section>
   </div>

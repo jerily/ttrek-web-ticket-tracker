@@ -1,12 +1,10 @@
 # Describe the five persistent status values in board order.
 proc ::app::stages {} {
-    return {
-        {new {New} inbox {Nothing in intake yet.}}
-        {triaged {Triaged} list-checks {No tickets triaged yet.}}
-        {in_progress {In Progress} wrench {No repairs in progress.}}
-        {waiting {Waiting} pause {Nothing on hold.}}
-        {resolved {Resolved} circle-check {No resolved tickets yet.}}
-    }
+    return [list [list new [package_text ttrek-web-ticket-tracker new] inbox [package_text ttrek-web-ticket-tracker nothing_in_intake_yet]] \
+            [list triaged [package_text ttrek-web-ticket-tracker triaged] list-checks [package_text ttrek-web-ticket-tracker no_tickets_triaged_yet]] \
+            [list in_progress [package_text ttrek-web-ticket-tracker in_progress] wrench [package_text ttrek-web-ticket-tracker no_repairs_in_progress]] \
+            [list waiting [package_text ttrek-web-ticket-tracker waiting] pause [package_text ttrek-web-ticket-tracker nothing_on_hold]] \
+            [list resolved [package_text ttrek-web-ticket-tracker resolved] circle-check [package_text ttrek-web-ticket-tracker no_resolved_tickets_yet]]]
 }
 
 # Return a human-readable label for a stored status.
@@ -127,7 +125,7 @@ proc ::app::ticket_node {row {now {}}} {
     dict set fields reference [list S [ticket_reference $row]]
     dict set fields status_label [list S [status_label $status]]
     dict set fields priority [list N $priority]
-    dict set fields priority_label [list S [lindex {{} Low Normal High Urgent} $priority]]
+    dict set fields priority_label [list S [package_text ttrek-web-ticket-tracker [lindex {{} low normal high urgent} $priority]]]
     dict set fields revision [list N [dict get $row revision]]
     dict set fields initials [list S [initials $assignee]]
     dict set fields removed_assignee [list BOOL [expr {$assignee ne {} && ![dict getdef $row assignee_active 1]}]]

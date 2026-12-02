@@ -1,15 +1,15 @@
-{% extends "base.jinja" %}
-{% block content %}
+{% extends "layout-base.jinja" %}
+{% block content %}{% include "widgets.jinja" %}
   <section class="board-hero" aria-labelledby="board-heading">
     <div class="hero-copy">
-      <span class="hero-eyebrow"><span></span> SERVICE WORKSPACE</span>
-      <h1 id="board-heading">Ticket Board</h1>
-      <p>Triage issues, track repairs, and keep the shop on schedule.</p>
+      <span class="hero-eyebrow"><span></span> {{ widget("ticket_tracker_ui:service_workspace") }}</span>
+      <h1 id="board-heading">{{ widget("ticket_tracker_ui:ticket_board") }}</h1>
+      <p>{{ widget("ticket_tracker_ui:triage_issues_track_repairs_and_keep_the_shop_on") }}</p>
     </div>
-    {% if can_edit %}<a class="button button-primary hero-action" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="/_ttrek/lucide/plus.svg" width="19" height="19" alt="">New Ticket</a>{% else %}<span class="workspace-badge">Read-only access</span>{% endif %}
+    {% if can_edit %}<a class="button button-primary hero-action" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="/_ttrek/lucide/plus.svg" width="19" height="19" alt="">{{ widget("ticket_tracker_ui:new_ticket") }}</a>{% else %}<span class="workspace-badge">{{ widget("ticket_tracker_ui:read_only_access") }}</span>{% endif %}
   </section>
 
-  <section class="metrics" aria-label="Workshop overview">
+  <section class="metrics" aria-label="{{ widget("ticket_tracker_ui:workshop_overview") }}">
     {% for metric in metrics %}
     <div class="metric">
       <span class="metric-icon theme-{{ metric.theme }}"><img src="/_ttrek/lucide/{{ metric.icon }}.svg" width="21" height="21" alt=""></span>
@@ -21,34 +21,34 @@
   <section class="workflow" aria-labelledby="workflow-heading">
     <div class="section-heading">
       <div>
-        <h2 id="workflow-heading">Workflow</h2>
-        <p>{{ 'Drag a card or open a ticket to change its status.' if can_edit else 'Open any card to see the issue, triage details, and attachments.' }}</p>
+        <h2 id="workflow-heading">{{ widget("ticket_tracker_ui:workflow") }}</h2>
+        <p>{{ widget("ticket_tracker_ui:drag_a_card_or_open_a_ticket_to_change") if can_edit else widget("ticket_tracker_ui:open_any_card_to_see_the_issue_triage_details") }}</p>
       </div>
-      <form method="get" action="{{ tracker_prefix }}/board" class="board-filters" aria-label="Filter board">
+      <form method="get" action="{{ tracker_prefix }}/board" class="board-filters" aria-label="{{ widget("ticket_tracker_ui:filter_board") }}">
         {% if team_id %}<input type="hidden" name="team" value="{{ team_id }}">{% endif %}
-        <label for="board-category">Category
+        <label for="board-category">{{ widget("ticket_tracker_ui:category_2") }}
           <select id="board-category" name="category">
-            <option value="">All categories</option>
+            <option value="">{{ widget("ticket_tracker_ui:all_categories") }}</option>
             {% for choice in categories %}<option value="{{ choice.id }}"{% if filters.category == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}
           </select>
         </label>
-        <label for="board-assignee">Technician
+        <label for="board-assignee">{{ widget("ticket_tracker_ui:technician_2") }}
           <select id="board-assignee" name="assignee">
-            <option value="">All technicians</option>
+            <option value="">{{ widget("ticket_tracker_ui:all_technicians") }}</option>
             {% for choice in personnel %}<option value="{{ choice.id }}"{% if filters.assignee == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}
           </select>
         </label>
-        <button class="button button-small button-quiet" type="submit"><img src="/_ttrek/lucide/list-filter.svg" width="17" height="17" alt="">Filter</button>
-        {% if filters.category or filters.assignee %}<a class="text-link" href="{{ tracker_prefix }}/board{{ team_query }}">Clear</a>{% endif %}
+        <button class="button button-small button-quiet" type="submit"><img src="/_ttrek/lucide/list-filter.svg" width="17" height="17" alt="">{{ widget("ticket_tracker_ui:filter") }}</button>
+        {% if filters.category or filters.assignee %}<a class="text-link" href="{{ tracker_prefix }}/board{{ team_query }}">{{ widget("ticket_tracker_ui:clear") }}</a>{% endif %}
       </form>
     </div>
 
     {% if moved %}
-    <p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="18" height="18" alt="">Ticket moved.</p>
+    <p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:ticket_moved") }}</p>
     {% endif %}
 
-    <p class="board-scroll-hint">Scroll across to see all five stages.</p>
-    <div class="lanes-wrap" tabindex="0" role="region" aria-label="Kanban columns">
+    <p class="board-scroll-hint">{{ widget("ticket_tracker_ui:scroll_across_to_see_all_five_stages") }}</p>
+    <div class="lanes-wrap" tabindex="0" role="region" aria-label="{{ widget("ticket_tracker_ui:kanban_columns") }}">
       <div class="lanes" data-kanban>
         {% for column in columns %}
         <section class="lane lane-{{ column.id }}" aria-labelledby="stage-{{ column.id }}" data-stage="{{ column.id }}">
@@ -62,12 +62,12 @@
               <div class="card-top"><span class="ticket-ref">{{ ticket.reference }}</span><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></div>
               <h4><a href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a></h4>
               {% if ticket.asset %}<p class="card-asset">{{ ticket.asset }}</p>{% endif %}
-              {% if ticket.category_name %}<p class="category-pill">{{ ticket.category_name }}{% if ticket.removed_category %} (removed){% endif %}</p>{% endif %}
+              {% if ticket.category_name %}<p class="category-pill">{{ ticket.category_name }}{% if ticket.removed_category %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</p>{% endif %}
               <div class="card-foot">
-                {% if ticket.assignee_name %}<span class="avatar avatar-small" aria-hidden="true">{{ ticket.initials }}</span><span>{{ ticket.assignee_name }}{% if ticket.removed_assignee %} (removed){% endif %}</span>
-                {% else %}<img src="/_ttrek/lucide/user-round.svg" width="15" height="15" alt=""><span>Unassigned</span>{% endif %}
+                {% if ticket.assignee_name %}<span class="avatar avatar-small" aria-hidden="true">{{ ticket.initials }}</span><span>{{ ticket.assignee_name }}{% if ticket.removed_assignee %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</span>
+                {% else %}<img src="/_ttrek/lucide/user-round.svg" width="15" height="15" alt=""><span>{{ widget("ticket_tracker_ui:unassigned") }}</span>{% endif %}
               </div>
-              {% if ticket.estimate_start %}<div class="card-estimate{% if ticket.overdue %} overdue{% endif %}"><img src="/_ttrek/lucide/clock.svg" width="14" height="14" alt=""><time datetime="{{ ticket.estimate_start }}Z">{{ ticket.estimate_label }}</time>{% if ticket.overdue %}<span class="sr-only"> (estimate passed)</span>{% endif %}</div>{% endif %}
+              {% if ticket.estimate_start %}<div class="card-estimate{% if ticket.overdue %} overdue{% endif %}"><img src="/_ttrek/lucide/clock.svg" width="14" height="14" alt=""><time datetime="{{ ticket.estimate_start }}Z">{{ ticket.estimate_label }}</time>{% if ticket.overdue %}<span class="sr-only"> {{ widget("ticket_tracker_ui:estimate_passed") }}</span>{% endif %}</div>{% endif %}
             </article>
             {% else %}
             <div class="lane-empty">
@@ -75,7 +75,7 @@
               <p>{{ column.empty }}</p>
             </div>
             {% endfor %}
-            {% if column.more > 0 %}<a class="lane-more" href="{{ column.href }}">View all {{ column.total }} <img src="/_ttrek/lucide/arrow-right.svg" width="14" height="14" alt=""></a>{% endif %}
+            {% if column.more > 0 %}<a class="lane-more" href="{{ column.href }}">{{ widget("ticket_tracker_ui:view_all_total") | replace("%total%", column.total | e) }} <img src="/_ttrek/lucide/arrow-right.svg" width="14" height="14" alt=""></a>{% endif %}
           </div>
         </section>
         {% endfor %}
@@ -88,9 +88,9 @@
     </form>{% endif %}
   </section>
 
-  <aside class="plan-strip" aria-label="Day planning">
+  <aside class="plan-strip" aria-label="{{ widget("ticket_tracker_ui:day_planning") }}">
     <span class="plan-strip-icon"><img src="/_ttrek/lucide/calendar-days.svg" width="21" height="21" alt=""></span>
-    <div><strong>Day Plan</strong><p>See what’s scheduled for <time datetime="{{ today }}">{{ today_label }}</time>.</p></div>
-    <a class="text-link" href="{{ tracker_prefix }}/day-plan{{ team_query }}">Open Day Plan <img src="/_ttrek/lucide/arrow-right.svg" width="16" height="16" alt=""></a>
+    <div><strong>{{ widget("ticket_tracker_ui:day_plan") }}</strong><p>{{ widget("ticket_tracker_ui:see_what_s_scheduled_for") }} <time datetime="{{ today }}">{{ today_label }}</time>.</p></div>
+    <a class="text-link" href="{{ tracker_prefix }}/day-plan{{ team_query }}">{{ widget("ticket_tracker_ui:open_day_plan") }} <img src="/_ttrek/lucide/arrow-right.svg" width="16" height="16" alt=""></a>
   </aside>
 {% endblock %}

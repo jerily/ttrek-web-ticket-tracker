@@ -16,13 +16,13 @@ proc ::app::ticket_form {row user scope options} {
     dict set fields priority [list N [dict get $row priority]]
     dict set fields revision [list N [dict getdef $row revision 1]]
     if {$editing} {set reference [ticket_reference $row]}
-    set title [expr {$editing ? $reference : {New Ticket}}]
+    set title [expr {$editing ? $reference : [package_text ttrek-web-ticket-tracker new_ticket]}]
     set action [package_url ttrek-web-ticket-tracker /tickets]
     if {$editing} {append action / [urlencode [dict get $row public_id]]}
     set notice {}
     switch -- [dict getdef $options saved {}] {
-        created {set notice {Ticket created. It’s now on the board.}}
-        updated {set notice {Changes saved. The board and day plan are up to date.}}
+        created {set notice [package_text ttrek-web-ticket-tracker ticket_created_it_s_now_on_the_board]}
+        updated {set notice [package_text ttrek-web-ticket-tracker changes_saved_the_board_and_day_plan_are_up]}
     }
     set page [page_fields $user $scope ticket $title]
     dict set page editing [list BOOL $editing]
@@ -45,16 +45,16 @@ proc ::app::ticket_form {row user scope options} {
     set file_limit [expr {min(8, 32 - [llength $attachments])}]
     if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {set file_limit 0}
     dict set page file_limit [list N $file_limit]
-    if {$file_limit == 0} {return [package_render ticket.jinja $page]}
+    if {$file_limit == 0} {return [package_render ttrek-web-ticket-tracker ticket.jinja $page]}
     set plan [widget collect {files_ticketfiles/picker {visibility private mode both multiple true name attachment_ids} issue_files}]
-    return [package_render ticket.jinja $page -widgets $plan]
+    return [package_render ttrek-web-ticket-tracker ticket.jinja $page -widgets $plan]
 }
 
 # Show blank intake fields with starting status and priority.
 proc ::app::new_ticket {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    if {![can_edit $scope]} {return [respond 403 {Viewers cannot create tickets.}]}
+    if {![can_edit $scope]} {return [respond 403 [package_text ttrek-web-ticket-tracker viewers_cannot_create_tickets]]}
     ticket_form [dict create status new priority 2] $user $scope {}
 }
 
@@ -73,7 +73,7 @@ proc ::app::read_ticket {row user scope} {
     dict set fields attachments [list L [ticket_attachment_nodes $workspace [dict get $row public_id] $user]]
     dict set fields editing {BOOL 1}
     dict set fields attachment_removed {BOOL 0}
-    return [package_render ticket-read.jinja $fields]
+    return [package_render ttrek-web-ticket-tracker ticket-read.jinja $fields]
 }
 
 # Show the requested ticket, optionally prefilling a date from the day plan.
@@ -81,12 +81,12 @@ proc ::app::ticket {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
     set row [find_row tickets [dict get $scope workspace_id] [dict get $params id]]
-    if {$row eq {}} {return [respond 404 {Ticket not found.}]}
+    if {$row eq {}} {return [respond 404 [package_text ttrek-web-ticket-tracker ticket_not_found]]}
     if {![can_edit $scope]} {return [read_ticket $row $user $scope]}
     set options [dict getdef $request input query {}]
     set plan [dict getdef $options plan {}]
     if {$plan ne {} && [catch {date_seconds $plan %Y-%m-%d}]} {
-        return [respond 422 {Choose a valid planning date.}]
+        return [respond 422 [package_text ttrek-web-ticket-tracker choose_a_valid_planning_date]]
     }
     ticket_form $row $user $scope $options
 }
@@ -98,9 +98,9 @@ proc ::app::ticket_values {workspace body existing} {
         dict set values $key [string trim [dict getdef $body $key {}]]
     }
     if {[dict get $values title] eq {} || [dict get $values description] eq {}} {
-        error {Enter both an issue title and a description.} {} {APP INPUT}
+        error [package_text ttrek-web-ticket-tracker enter_both_an_issue_title_and_a_description] {} {APP INPUT}
     }
-    foreach {key table message} {category_id categories {Choose an active category.} assignee_id personnel {Choose an active technician.}} {
+    foreach {key table message} [list category_id categories [package_text ttrek-web-ticket-tracker choose_an_active_category] assignee_id personnel [package_text ttrek-web-ticket-tracker choose_an_active_technician]] {
         set id [dict get $values $key]
         if {$id ne {} && $id ne [dict getdef $existing $key {}]} {
             set choice [find_row $table $workspace $id]
@@ -109,13 +109,13 @@ proc ::app::ticket_values {workspace body existing} {
     }
     set start [dict get $values estimate_start]
     if {$start ne {} && [catch {date_seconds $start %Y-%m-%dT%H:%M}]} {
-        error {Enter a valid estimated start time (UTC).} {} {APP INPUT}
+        error [package_text ttrek-web-ticket-tracker enter_a_valid_estimated_start_time_utc] {} {APP INPUT}
     }
     set duration [dict get $values estimate_minutes]
     if {$duration ne {}} {
-        if {$start eq {}} {error {Set an estimated start time before entering a duration.} {} {APP INPUT}}
+        if {$start eq {}} {error [package_text ttrek-web-ticket-tracker set_an_estimated_start_time_before_entering_a_duration] {} {APP INPUT}}
         if {![regexp {^[0-9]{1,4}$} $duration] || [scan $duration %d minutes] != 1 || $minutes < 5 || $minutes > 1440} {
-            error {Enter a duration from 5 to 1,440 minutes.} {} {APP INPUT}
+            error [package_text ttrek-web-ticket-tracker enter_a_duration_from_5_to_1_440_minutes] {} {APP INPUT}
         }
         dict set values estimate_minutes $minutes
     }
@@ -127,11 +127,11 @@ proc ::app::ticket_values {workspace body existing} {
 proc ::app::create_ticket {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    if {![can_edit $scope]} {return [respond 403 {Viewers cannot create tickets.}]}
+    if {![can_edit $scope]} {return [respond 403 [package_text ttrek-web-ticket-tracker viewers_cannot_create_tickets]]}
     set workspace [dict get $scope workspace_id]
     set body [dict get $request input body]
     if {![csrf verify [dict get $body csrf]]} {
-        return [respond 403 {Reload the form and try again.}]
+        return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_form_and_try_again]]
     }
     if {[catch {
         set values [ticket_values $workspace $body {}]
@@ -156,15 +156,15 @@ proc ::app::create_ticket {request params user} {
 proc ::app::save_ticket {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    if {![can_edit $scope]} {return [respond 403 {Viewers cannot edit tickets.}]}
+    if {![can_edit $scope]} {return [respond 403 [package_text ttrek-web-ticket-tracker viewers_cannot_edit_tickets]]}
     set workspace [dict get $scope workspace_id]
     set body [dict get $request input body]
     if {![csrf verify [dict get $body csrf]]} {
-        return [respond 403 {Reload the form and try again.}]
+        return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_form_and_try_again]]
     }
     set id [dict get $params id]
     set row [find_row tickets $workspace $id]
-    if {$row eq {}} {return [respond 404 {Ticket not found.}]}
+    if {$row eq {}} {return [respond 404 [package_text ttrek-web-ticket-tracker ticket_not_found]]}
     if {[catch {
         set values [ticket_values $workspace $body $row]
         set attachments [selected_ticket_files $workspace $body $id]
@@ -178,7 +178,7 @@ proc ::app::save_ticket {request params user} {
     set q [persist db_where [scoped $q tickets] -expr {public_id = :id AND revision = :revision}]
     set result [persist db_execute $q -params [dict create workspace $workspace id $id revision $revision]]
     if {![dict get $result rowcount]} {
-        return [respond 409 {This ticket changed while you were editing it. Reopen the ticket and try again.}]
+        return [respond 409 [package_text ttrek-web-ticket-tracker this_ticket_changed_while_you_were_editing_it_reopen]]
     }
     save_ticket_attachments $workspace $id $user $attachments
     redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker "/tickets/[urlencode $id]"] {saved updated} {saved}]
@@ -188,15 +188,15 @@ proc ::app::save_ticket {request params user} {
 proc ::app::move_ticket {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    if {![can_edit $scope]} {return [respond 403 {Viewers cannot move tickets.}]}
+    if {![can_edit $scope]} {return [respond 403 [package_text ttrek-web-ticket-tracker viewers_cannot_move_tickets]]}
     set workspace [dict get $scope workspace_id]
     set body [dict get $request input body]
     if {![csrf verify [dict get $body csrf]]} {
-        return [respond 403 {Reload the board and try again.}]
+        return [respond 403 [package_text ttrek-web-ticket-tracker reload_the_board_and_try_again]]
     }
     set id [dict get $params id]
     set row [find_row tickets $workspace $id]
-    if {$row eq {}} {return [respond 404 {Ticket not found.}]}
+    if {$row eq {}} {return [respond 404 [package_text ttrek-web-ticket-tracker ticket_not_found]]}
     set revision [dict get $body revision]
     set values [dict create status [dict get $body status] revision [expr {$revision + 1}] \
         updated_at [clock format [clock seconds] -format %Y-%m-%dT%H:%M:%S]]
@@ -204,7 +204,7 @@ proc ::app::move_ticket {request params user} {
     set q [persist db_where [scoped $q tickets] -expr {public_id = :id AND revision = :revision}]
     set result [persist db_execute $q -params [dict create workspace $workspace id $id revision $revision]]
     if {![dict get $result rowcount]} {
-        return [respond 409 {This ticket changed after you opened the board. Refresh the board and try again.}]
+        return [respond 409 [package_text ttrek-web-ticket-tracker this_ticket_changed_after_you_opened_the_board_refresh]]
     }
     dict set body moved yes
     redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker /board] $body {category assignee moved}]
@@ -226,7 +226,7 @@ proc ::app::tracker_page {args} {
     if {![llength $args]} {return 1}
     set page [lindex $args 0]
     if {[llength $args] != 1 || ![string is integer -strict $page] || $page < 1 || $page > 10000} {
-        throw {TTREK DATA 422} "Expected a page number from 1 to 10000."
+        throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker expected_a_page_number_from_1_to_10000]
     }
     return $page
 }
@@ -254,10 +254,10 @@ proc ::app::tracker_workspaces {request user page} {
 # request transaction also covers membership and the assignment directory.
 proc ::app::tracker_create_workspace {request user name token} {
     if {[dict get $request method] ne "POST" || ![csrf verify $token]} {
-        throw {TTREK DATA 403} "Creating a workspace requires a verified form submission."
+        throw {TTREK DATA 403} [package_text ttrek-web-ticket-tracker creating_a_workspace_requires_a_verified_form_submission]
     }
     set name [string trim $name]
-    if {$name eq {} || [string length $name] > 80} {throw {TTREK DATA 422} "Enter a workspace name of 1 to 80 characters."}
+    if {$name eq {} || [string length $name] > 80} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker enter_a_workspace_name_of_1_to_80_characters]}
     set owner [dict get $user id]
     set id [public_id team]
     set values [dict create public_id $id owner_id $owner name $name]
@@ -275,16 +275,16 @@ proc ::app::tracker_create_workspace {request user name token} {
 # Structured ticket operations share the route's workspace policy and revision guard.
 proc ::app::ticket_tracker_command {request user operation args} {
     if {$operation eq "create-workspace"} {
-        if {[llength $args] != 2} {throw {TTREK DATA 422} "Expected a workspace name and CSRF token."}
+        if {[llength $args] != 2} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker expected_a_workspace_name_and_csrf_token]}
         return [tracker_create_workspace $request $user {*}$args]
     }
     if {$operation eq "list-workspaces"} {
         return [tracker_workspaces $request $user [tracker_page {*}$args]]
     }
     set args [lassign $args workspace]
-    if {$workspace eq {}} {throw {TTREK DATA 422} "Expected a workspace ID."}
+    if {$workspace eq {}} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker expected_a_workspace_id]}
     set scope [tracker_scope $request $user $workspace]
-    if {$scope eq {}} {throw {TTREK DATA 403} "Workspace access required."}
+    if {$scope eq {}} {throw {TTREK DATA 403} [package_text ttrek-web-ticket-tracker workspace_access_required]}
     if {$operation eq "list-issues"} {
         set page [tracker_page {*}$args]
         set q [scoped [ticket_query] tickets]
@@ -295,19 +295,19 @@ proc ::app::ticket_tracker_command {request user operation args} {
     lassign $args id value revision
     if {$operation eq "get" && [llength $args] == 1} {
         set row [find_row tickets $workspace $id]
-        if {$row eq {}} {throw {TTREK DATA 404} "Ticket not found."}
+        if {$row eq {}} {throw {TTREK DATA 404} [package_text ttrek-web-ticket-tracker ticket_not_found]}
         return $row
     }
     if {$operation ni {assign move} || [llength $args] != 3 || ![string is integer -strict $revision] || $revision < 0} {
-        throw {TTREK DATA 422} "Expected ticket ID, new value and current revision."
+        throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker expected_ticket_id_new_value_and_current_revision]
     }
-    if {[dict getdef $request method {}] ne "POST" || ![can_edit $scope]} {throw {TTREK DATA 403} "Ticket edit access required."}
-    if {[find_row tickets $workspace $id] eq {}} {throw {TTREK DATA 404} "Ticket not found."}
+    if {[dict getdef $request method {}] ne "POST" || ![can_edit $scope]} {throw {TTREK DATA 403} [package_text ttrek-web-ticket-tracker ticket_edit_access_required]}
+    if {[find_row tickets $workspace $id] eq {}} {throw {TTREK DATA 404} [package_text ttrek-web-ticket-tracker ticket_not_found]}
     if {$operation eq "assign"} {
-        if {$value ne {} && ![dict getdef [find_row personnel $workspace $value] active 0]} {throw {TTREK DATA 422} "Choose an active technician."}
+        if {$value ne {} && ![dict getdef [find_row personnel $workspace $value] active 0]} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker choose_an_active_technician]}
         set values [dict create assignee_id $value]
     } else {
-        if {$value ni [lmap stage [stages] {lindex $stage 0}]} {throw {TTREK DATA 422} "Unknown ticket status."}
+        if {$value ni [lmap stage [stages] {lindex $stage 0}]} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker unknown_ticket_status]}
         set values [dict create status $value]
     }
     dict set values revision [expr {$revision+1}]
@@ -315,7 +315,7 @@ proc ::app::ticket_tracker_command {request user operation args} {
     set q [write_values [persist db_update tickets] $values {assignee_id}]
     set q [persist db_where [scoped $q tickets] -expr {public_id = :id AND revision = :revision}]
     if {![dict get [persist db_execute $q -params [dict create workspace $workspace id $id revision $revision]] rowcount]} {
-        throw {TTREK DATA 409} "The ticket changed. Reload and try again."
+        throw {TTREK DATA 409} [package_text ttrek-web-ticket-tracker the_ticket_changed_reload_and_try_again]
     }
     return [dict get $values revision]
 }

@@ -1,18 +1,18 @@
-{% extends "base.jinja" %}
-{% block content %}
-  <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> Back to Ticket Board</a>
-  <header class="page-heading"><div><span class="eyebrow">{{ ticket.reference }}</span><h1>{{ ticket.title }}</h1><p>{{ ticket.asset if ticket.asset else 'Issue details' }}</p></div><span class="workspace-badge"><img src="/_ttrek/lucide/lock-keyhole.svg" width="16" height="16" alt=""> Read-only access</span></header>
+{% extends "layout-base.jinja" %}
+{% block content %}{% include "widgets.jinja" %}
+  <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> {{ widget("ticket_tracker_ui:back_to_ticket_board") }}</a>
+  <header class="page-heading"><div><span class="eyebrow">{{ ticket.reference }}</span><h1>{{ ticket.title }}</h1><p>{{ ticket.asset if ticket.asset else widget("ticket_tracker_ui:issue_details") }}</p></div><span class="workspace-badge"><img src="/_ttrek/lucide/lock-keyhole.svg" width="16" height="16" alt=""> {{ widget("ticket_tracker_ui:read_only_access") }}</span></header>
   <div class="form-grid">
     <div class="form-stack">
-      <section class="panel" aria-labelledby="read-issue"><header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/ticket.svg" width="20" height="20" alt=""></span><h2 id="read-issue">Issue details</h2></header><div class="panel-body form-stack">
-        {% if ticket.customer %}<div><h3>Customer</h3><p class="ticket-copy">{{ ticket.customer }}</p></div>{% endif %}
-        <div><h3>Reported issue</h3><p class="ticket-copy">{{ ticket.description }}</p></div>
-        <div><h3>Work notes</h3><p class="ticket-copy">{{ ticket.work_notes if ticket.work_notes else 'No work notes yet.' }}</p></div>
+      <section class="panel" aria-labelledby="read-issue"><header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/ticket.svg" width="20" height="20" alt=""></span><h2 id="read-issue">{{ widget("ticket_tracker_ui:issue_details") }}</h2></header><div class="panel-body form-stack">
+        {% if ticket.customer %}<div><h3>{{ widget("ticket_tracker_ui:customer") }}</h3><p class="ticket-copy">{{ ticket.customer }}</p></div>{% endif %}
+        <div><h3>{{ widget("ticket_tracker_ui:reported_issue") }}</h3><p class="ticket-copy">{{ ticket.description }}</p></div>
+        <div><h3>{{ widget("ticket_tracker_ui:work_notes") }}</h3><p class="ticket-copy">{{ ticket.work_notes if ticket.work_notes else widget("ticket_tracker_ui:no_work_notes_yet") }}</p></div>
       </div></section>
       {% include "ticket-attachments.jinja" %}
     </div>
-    <section class="panel" aria-labelledby="read-triage"><header class="panel-head"><span class="heading-icon theme-blue"><img src="/_ttrek/lucide/list-checks.svg" width="20" height="20" alt=""></span><h2 id="read-triage">Triage &amp; schedule</h2></header>
-      <dl class="panel-body workspace-facts"><div><dt>Status</dt><dd><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></dd></div><div><dt>Priority</dt><dd><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></dd></div><div><dt>Category</dt><dd>{{ ticket.category_name if ticket.category_name else 'Uncategorized' }}{% if ticket.removed_category %} (removed){% endif %}</dd></div><div><dt>Technician</dt><dd>{{ ticket.assignee_name if ticket.assignee_name else 'Unassigned' }}{% if ticket.removed_assignee %} (removed){% endif %}</dd></div><div><dt>Estimated start</dt><dd>{{ ticket.estimate_label if ticket.estimate_label else 'Not scheduled' }}</dd></div>{% if ticket.duration %}<div><dt>Duration</dt><dd>{{ ticket.duration }}</dd></div>{% endif %}</dl>
+    <section class="panel" aria-labelledby="read-triage"><header class="panel-head"><span class="heading-icon theme-blue"><img src="/_ttrek/lucide/list-checks.svg" width="20" height="20" alt=""></span><h2 id="read-triage">{{ widget("ticket_tracker_ui:triage_schedule") }}</h2></header>
+      <dl class="panel-body workspace-facts"><div><dt>{{ widget("ticket_tracker_ui:status") }}</dt><dd><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></dd></div><div><dt>{{ widget("ticket_tracker_ui:priority") }}</dt><dd><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></dd></div><div><dt>{{ widget("ticket_tracker_ui:category_2") }}</dt><dd>{{ ticket.category_name if ticket.category_name else widget("ticket_tracker_ui:uncategorized") }}{% if ticket.removed_category %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</dd></div><div><dt>{{ widget("ticket_tracker_ui:technician_2") }}</dt><dd>{{ ticket.assignee_name if ticket.assignee_name else widget("ticket_tracker_ui:unassigned") }}{% if ticket.removed_assignee %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</dd></div><div><dt>{{ widget("ticket_tracker_ui:estimated_start") }}</dt><dd>{{ ticket.estimate_label if ticket.estimate_label else widget("ticket_tracker_ui:not_scheduled") }}</dd></div>{% if ticket.duration %}<div><dt>{{ widget("ticket_tracker_ui:duration") }}</dt><dd>{{ ticket.duration }}</dd></div>{% endif %}</dl>
     </section>
   </div>
 {% endblock %}

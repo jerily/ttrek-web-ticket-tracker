@@ -5,4 +5,4 @@ PACKAGE_DIR = $(DESTDIR)$(PREFIX)/lib/ttrek-web-ticket-tracker0.1.3
 .PHONY: install
 install:
 	install -d "$(PACKAGE_DIR)"
-	cp -R pkgIndex.tcl app.json docs defaults README.md tracker.tcl handler.tcl library schemas sql templates "$(PACKAGE_DIR)/"
+	cp -R i18n pkgIndex.tcl app.json docs defaults README.md tracker.tcl handler.tcl library schemas sql templates "$(PACKAGE_DIR)/"

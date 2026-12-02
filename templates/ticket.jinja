@@ -1,12 +1,12 @@
-{% extends "base.jinja" %}
-{% block content %}
-  <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> Back to Ticket Board</a>
+{% extends "layout-base.jinja" %}
+{% block content %}{% include "widgets.jinja" %}
+  <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="/_ttrek/lucide/arrow-left.svg" width="17" height="17" alt=""> {{ widget("ticket_tracker_ui:back_to_ticket_board") }}</a>
   <header class="page-heading">
-    <div><span class="eyebrow">{{ reference if editing else 'TICKET INTAKE' }}</span>
-      <h1>{{ ticket.title if editing else 'New Ticket' }}</h1>
-      <p>{% if editing %}Opened <time datetime="{{ created_day }}">{{ created_label }}</time>. Update the issue, triage, and estimate below.{% else %}Log the issue and capture what the shop needs to know.{% endif %}</p>
+    <div><span class="eyebrow">{{ reference if editing else widget("ticket_tracker_ui:ticket_intake") }}</span>
+      <h1>{{ ticket.title if editing else widget("ticket_tracker_ui:new_ticket") }}</h1>
+      <p>{% if editing %}{{ widget("ticket_tracker_ui:opened") }} <time datetime="{{ created_day }}">{{ created_label }}</time>{{ widget("ticket_tracker_ui:update_the_issue_triage_and_estimate_below") }}{% else %}{{ widget("ticket_tracker_ui:log_the_issue_and_capture_what_the_shop_needs") }}{% endif %}</p>
     </div>
-    <a class="button button-quiet" href="#attachments"><img src="/_ttrek/lucide/paperclip.svg" width="18" height="18" alt="">Attachments{% if attachments %} <span class="count-chip">{{ attachments|length }}</span>{% endif %}</a>
+    <a class="button button-quiet" href="#attachments"><img src="/_ttrek/lucide/paperclip.svg" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:attachments") }}{% if attachments %} <span class="count-chip">{{ attachments|length }}</span>{% endif %}</a>
   </header>
   {% if notice %}<p class="notice" role="status"><img src="/_ttrek/lucide/circle-check.svg" width="18" height="18" alt="">{{ notice }}</p>{% endif %}
   <form method="post" action="{{ action }}{{ team_query }}" class="ticket-form">
@@ -15,48 +15,48 @@
     <div class="form-grid">
       <div class="form-stack">
       <section class="panel" aria-labelledby="issue-heading">
-        <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/ticket.svg" width="19" height="19" alt=""></span><div><h2 id="issue-heading">Issue details</h2><p>What was reported, and what needs attention?</p></div></header>
+        <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/ticket.svg" width="19" height="19" alt=""></span><div><h2 id="issue-heading">{{ widget("ticket_tracker_ui:issue_details") }}</h2><p>{{ widget("ticket_tracker_ui:what_was_reported_and_what_needs_attention") }}</p></div></header>
         <div class="form-stack panel-body">
-          <label class="field" for="ticket-title">Issue title <span class="required" aria-hidden="true">*</span><input id="ticket-title" name="title" value="{{ ticket.title }}" required maxlength="140" placeholder="A short description of the problem"></label>
+          <label class="field" for="ticket-title">{{ widget("ticket_tracker_ui:issue_title") }} <span class="required" aria-hidden="true">*</span><input id="ticket-title" name="title" value="{{ ticket.title }}" required maxlength="140" placeholder="{{ widget("ticket_tracker_ui:a_short_description_of_the_problem") }}"></label>
           <div class="field-pair">
-            <label class="field" for="ticket-customer">Customer<input id="ticket-customer" name="customer" value="{{ ticket.customer }}" maxlength="120" placeholder="Person or business"></label>
-            <label class="field" for="ticket-asset">Device or site<input id="ticket-asset" name="asset" value="{{ ticket.asset }}" maxlength="160" placeholder="Device, asset tag, or location"></label>
+            <label class="field" for="ticket-customer">{{ widget("ticket_tracker_ui:customer") }}<input id="ticket-customer" name="customer" value="{{ ticket.customer }}" maxlength="120" placeholder="{{ widget("ticket_tracker_ui:person_or_business") }}"></label>
+            <label class="field" for="ticket-asset">{{ widget("ticket_tracker_ui:device_or_site") }}<input id="ticket-asset" name="asset" value="{{ ticket.asset }}" maxlength="160" placeholder="{{ widget("ticket_tracker_ui:device_asset_tag_or_location") }}"></label>
           </div>
-          <label class="field" for="ticket-description">Reported issue <span class="required" aria-hidden="true">*</span><textarea id="ticket-description" name="description" rows="5" required maxlength="4000" placeholder="Symptoms, when they started, and anything already tried">{{ ticket.description }}</textarea></label>
-          <label class="field" for="ticket-notes">Work notes<textarea id="ticket-notes" name="work_notes" rows="5" maxlength="4000" placeholder="Diagnosis, parts needed, or next steps">{{ ticket.work_notes }}</textarea><small>Keep passwords and other credentials out of ticket notes.</small></label>
+          <label class="field" for="ticket-description">{{ widget("ticket_tracker_ui:reported_issue") }} <span class="required" aria-hidden="true">*</span><textarea id="ticket-description" name="description" rows="5" required maxlength="4000" placeholder="{{ widget("ticket_tracker_ui:symptoms_when_they_started_and_anything_already_tried") }}">{{ ticket.description }}</textarea></label>
+          <label class="field" for="ticket-notes">{{ widget("ticket_tracker_ui:work_notes") }}<textarea id="ticket-notes" name="work_notes" rows="5" maxlength="4000" placeholder="{{ widget("ticket_tracker_ui:diagnosis_parts_needed_or_next_steps") }}">{{ ticket.work_notes }}</textarea><small>{{ widget("ticket_tracker_ui:keep_passwords_and_other_credentials_out_of_ticket_notes") }}</small></label>
         </div>
       </section>
       {% include "ticket-attachments.jinja" %}
       </div>
       <div class="form-stack aside-stack">
         <section class="panel" aria-labelledby="triage-heading">
-          <header class="panel-head"><span class="heading-icon theme-blue"><img src="/_ttrek/lucide/list-checks.svg" width="19" height="19" alt=""></span><div><h2 id="triage-heading">Triage</h2><p>Prioritize and assign the work.</p></div></header>
+          <header class="panel-head"><span class="heading-icon theme-blue"><img src="/_ttrek/lucide/list-checks.svg" width="19" height="19" alt=""></span><div><h2 id="triage-heading">{{ widget("ticket_tracker_ui:triage") }}</h2><p>{{ widget("ticket_tracker_ui:prioritize_and_assign_the_work") }}</p></div></header>
           <div class="panel-body form-stack compact">
             <div class="field-pair">
-              <label class="field" for="ticket-status">Status<select id="ticket-status" name="status" required>{% for status in statuses %}<option value="{{ status.id }}"{% if ticket.status == status.id %} selected{% endif %}>{{ status.label }}</option>{% endfor %}</select></label>
-              <label class="field" for="ticket-priority">Priority<select id="ticket-priority" name="priority" required>
-                <option value="1"{% if ticket.priority == 1 %} selected{% endif %}>Low</option><option value="2"{% if ticket.priority == 2 %} selected{% endif %}>Normal</option><option value="3"{% if ticket.priority == 3 %} selected{% endif %}>High</option><option value="4"{% if ticket.priority == 4 %} selected{% endif %}>Urgent</option>
+              <label class="field" for="ticket-status">{{ widget("ticket_tracker_ui:status") }}<select id="ticket-status" name="status" required>{% for status in statuses %}<option value="{{ status.id }}"{% if ticket.status == status.id %} selected{% endif %}>{{ status.label }}</option>{% endfor %}</select></label>
+              <label class="field" for="ticket-priority">{{ widget("ticket_tracker_ui:priority") }}<select id="ticket-priority" name="priority" required>
+                <option value="1"{% if ticket.priority == 1 %} selected{% endif %}>{{ widget("ticket_tracker_ui:low") }}</option><option value="2"{% if ticket.priority == 2 %} selected{% endif %}>{{ widget("ticket_tracker_ui:normal") }}</option><option value="3"{% if ticket.priority == 3 %} selected{% endif %}>{{ widget("ticket_tracker_ui:high") }}</option><option value="4"{% if ticket.priority == 4 %} selected{% endif %}>{{ widget("ticket_tracker_ui:urgent") }}</option>
               </select></label>
             </div>
-            <label class="field" for="ticket-category">Category<select id="ticket-category" name="category_id"><option value="">Uncategorized</option>{% for item in categories %}<option value="{{ item.id }}"{% if ticket.category_id == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
-            <label class="field" for="ticket-assignee">Assigned technician<select id="ticket-assignee" name="assignee_id"><option value="">Unassigned</option>{% for item in personnel %}<option value="{{ item.id }}"{% if ticket.assignee_id == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
-            {% if is_admin and (not categories or not personnel) %}<p class="field-note">Manage assignment options in <a href="{{ tracker_prefix }}{{ admin_prefix }}/categories{{ team_query }}">Categories</a> and <a href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}">Personnel</a>.</p>{% endif %}
+            <label class="field" for="ticket-category">{{ widget("ticket_tracker_ui:category_2") }}<select id="ticket-category" name="category_id"><option value="">{{ widget("ticket_tracker_ui:uncategorized") }}</option>{% for item in categories %}<option value="{{ item.id }}"{% if ticket.category_id == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+            <label class="field" for="ticket-assignee">{{ widget("ticket_tracker_ui:assigned_technician") }}<select id="ticket-assignee" name="assignee_id"><option value="">{{ widget("ticket_tracker_ui:unassigned") }}</option>{% for item in personnel %}<option value="{{ item.id }}"{% if ticket.assignee_id == item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></label>
+            {% if is_admin and (not categories or not personnel) %}<p class="field-note">{{ widget("ticket_tracker_ui:manage_assignment_options_in") }} <a href="{{ tracker_prefix }}{{ admin_prefix }}/categories{{ team_query }}">{{ widget("ticket_tracker_ui:categories") }}</a> {{ widget("ticket_tracker_ui:and") }} <a href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}">{{ widget("ticket_tracker_ui:personnel") }}</a>.</p>{% endif %}
           </div>
         </section>
         <section class="panel" id="scheduling" aria-labelledby="estimate-heading">
-          <header class="panel-head"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/calendar-clock.svg" width="19" height="19" alt=""></span><div><h2 id="estimate-heading">Schedule estimate</h2><p>Set when work is expected to start.</p></div></header>
+          <header class="panel-head"><span class="heading-icon theme-amber"><img src="/_ttrek/lucide/calendar-clock.svg" width="19" height="19" alt=""></span><div><h2 id="estimate-heading">{{ widget("ticket_tracker_ui:schedule_estimate") }}</h2><p>{{ widget("ticket_tracker_ui:set_when_work_is_expected_to_start") }}</p></div></header>
           <div class="panel-body form-stack compact">
-            {% if plan_label %}<p class="field-note">{{ plan_label }} is prefilled at 09:00 UTC. Adjust the estimate, then save to add it to the day plan.</p>{% endif %}
-            <label class="field" for="estimate-start">Estimated start (UTC)<input id="estimate-start" type="datetime-local" name="estimate_start" value="{{ ticket.estimate_start }}" step="60" data-estimate-start></label>
-            <label class="field" for="estimate-minutes">Estimated duration (minutes)<input id="estimate-minutes" type="number" name="estimate_minutes" value="{{ ticket.estimate_minutes }}" min="5" max="1440" step="1" inputmode="numeric" placeholder="Optional" data-estimate-minutes><small>A start time puts this ticket on the Day Plan.</small></label>
+            {% if plan_label %}<p class="field-note">{{ widget("ticket_tracker_ui:plan_label_is_prefilled_at_09_00_utc_adjust") | replace("%plan_label%", plan_label | e) }}</p>{% endif %}
+            <label class="field" for="estimate-start">{{ widget("ticket_tracker_ui:estimated_start_utc") }}<input id="estimate-start" type="datetime-local" name="estimate_start" value="{{ ticket.estimate_start }}" step="60" data-estimate-start></label>
+            <label class="field" for="estimate-minutes">{{ widget("ticket_tracker_ui:estimated_duration_minutes") }}<input id="estimate-minutes" type="number" name="estimate_minutes" value="{{ ticket.estimate_minutes }}" min="5" max="1440" step="1" inputmode="numeric" placeholder="{{ widget("ticket_tracker_ui:optional") }}" data-estimate-minutes><small>{{ widget("ticket_tracker_ui:a_start_time_puts_this_ticket_on_the_day") }}</small></label>
           </div>
         </section>
       </div>
     </div>
-    <div class="form-actions"><a class="button button-quiet" href="{{ tracker_prefix }}/board{{ team_query }}">Cancel</a><button class="button button-primary" type="submit"><img src="/_ttrek/lucide/{{ 'check' if editing else 'plus' }}.svg" width="18" height="18" alt="">{{ 'Save changes' if editing else 'Create ticket' }}</button></div>
+    <div class="form-actions"><a class="button button-quiet" href="{{ tracker_prefix }}/board{{ team_query }}">{{ widget("ticket_tracker_ui:cancel") }}</a><button class="button button-primary" type="submit"><img src="/_ttrek/lucide/{{ 'check' if editing else 'plus' }}.svg" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:save_changes") if editing else widget("ticket_tracker_ui:create_ticket") }}</button></div>
   </form>
   {% for file in attachments %}
-  <form id="detach-file-{{ loop.index }}" method="post" action="{{ action }}/attachments/{{ file.public_id|urlencode }}/remove{{ team_query }}" data-confirm="Remove this link from the ticket? The original stays in the uploader’s library." hidden>
+  <form id="detach-file-{{ loop.index }}" method="post" action="{{ action }}/attachments/{{ file.public_id|urlencode }}/remove{{ team_query }}" data-confirm="{{ widget("ticket_tracker_ui:remove_this_link_from_the_ticket_the_original_stays") }}" hidden>
     <input type="hidden" name="csrf" value="{{ csrf }}">
   </form>
   {% endfor %}

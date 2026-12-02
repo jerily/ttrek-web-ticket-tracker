@@ -12,7 +12,7 @@ proc ::app::board_counts {workspace filters} {
 # Build metrics and lanes for the current private board.
 proc ::app::board_fields {user scope filters} {
     set workspace [dict get $scope workspace_id]
-    set fields [page_fields $user $scope board {Ticket Board}]
+    set fields [page_fields $user $scope board [package_text ttrek-web-ticket-tracker ticket_board]]
     set now [clock format [clock seconds] -format %Y-%m-%dT%H:%M]
     set today [string range $now 0 9]
     dict set fields today [list S $today]
@@ -36,8 +36,8 @@ proc ::app::board_fields {user scope filters} {
     dict set fields personnel [option_nodes personnel $workspace [dict getdef $filters assignee {}]]
     dict set fields csrf [list S [expr {[can_edit $scope] ? [csrf issue] : {}}]]
     set metrics {}
-    foreach {key name icon theme} {open {Open Tickets} tickets purple working {In Progress} wrench blue today {Scheduled Today} calendar-days amber resolved {Resolved} circle-check green} {
-        lappend metrics [list M [dict create label [list S $name] value [list S [dict get $stats $key]] icon [list S $icon] theme [list S $theme]]]
+    foreach {key name icon theme} {open open_tickets tickets purple working in_progress wrench blue today scheduled_today calendar-days amber resolved resolved circle-check green} {
+        lappend metrics [list M [dict create label [list S [package_text ttrek-web-ticket-tracker $name]] value [list S [dict get $stats $key]] icon [list S $icon] theme [list S $theme]]]
     }
     set columns {}
     foreach stage [stages] {
@@ -66,7 +66,7 @@ proc ::app::board_fields {user scope filters} {
 proc ::app::board {request params user} {
     set scope [workspace_scope $request $user]
     if {$scope eq {}} {return [workspace_denied $request $user]}
-    package_render board.jinja [board_fields $user $scope [dict getdef $request input query {}]]
+    package_render ttrek-web-ticket-tracker board.jinja [board_fields $user $scope [dict getdef $request input query {}]]
 }
 
 # Apply indexed search or an exact reference within the already scoped query.
@@ -109,7 +109,7 @@ proc ::app::search {request params user} {
     foreach row [dict get [persist db_execute $q -params $bindings] rows] {
         lappend rows [ticket_node $row]
     }
-    set fields [page_fields $user $scope search {Search Tickets}]
+    set fields [page_fields $user $scope search [package_text ttrek-web-ticket-tracker search_tickets]]
     dict set fields filters [list M [string_fields $filters {q status category assignee}]]
     dict set fields statuses [stage_nodes]
     dict set fields categories [option_nodes categories $workspace [dict getdef $filters category {}]]
@@ -127,7 +127,7 @@ proc ::app::search {request params user} {
     }
     dict set fields prev [list S $prev]
     dict set fields next [list S $next]
-    return [package_render search.jinja $fields]
+    return [package_render ttrek-web-ticket-tracker search.jinja $fields]
 }
 
 # Turn this workspace's estimates into a timed agenda plus a priority queue.
@@ -141,7 +141,7 @@ proc ::app::day_plan {request params user} {
     set day [dict getdef $input date $today]
     if {$day eq {}} {set day $today}
     if {[catch {date_seconds $day %Y-%m-%d} seconds]} {
-        return [respond 422 {Choose a valid date for the day plan.}]
+        return [respond 422 [package_text ttrek-web-ticket-tracker choose_a_valid_date_for_the_day_plan]]
     }
     set start "${day}T00:00"
     set end "${day}T23:59"
@@ -174,7 +174,7 @@ proc ::app::day_plan {request params user} {
     set next_day {}
     if {$day ne {0001-01-01}} {set previous_day [clock format [clock add $seconds -1 day] -format %Y-%m-%d]}
     if {$day ne {9999-12-31}} {set next_day [clock format [clock add $seconds 1 day] -format %Y-%m-%d]}
-    set fields [page_fields $user $scope plan {Day Plan}]
+    set fields [page_fields $user $scope plan [package_text ttrek-web-ticket-tracker day_plan]]
     dict set fields date [list S $day]
     dict set fields date_label [list S [day_label $day]]
     dict set fields previous_day [list S $previous_day]
@@ -190,5 +190,5 @@ proc ::app::day_plan {request params user} {
     dict set fields page_number [list N $page]
     dict set fields prev [list S [expr {$page > 1 ? $page - 1 : 0}]]
     dict set fields next [list S [expr {$offset + 30 < [dict get $totals total] && $page < 10000 ? $page + 1 : 0}]]
-    return [package_render day-plan.jinja $fields]
+    return [package_render ttrek-web-ticket-tracker day-plan.jinja $fields]
 }
