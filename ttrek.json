@@ -9,7 +9,7 @@
   ],
   "dependencies": {
     "ttrek-web-team": "^0.1.1",
-    "ttrek-web-files": "^0.1.3",
+    "ttrek-web-files": "^0.1.4",
     "tpersist": "^0.1.14"
   },
   "build": {
