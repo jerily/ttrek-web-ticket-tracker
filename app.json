@@ -46,7 +46,7 @@
     },
     "::app::legacy_scope": {
       "arguments": [],
-      "returns": "Workspace scope for the routes protected by app.admin.",
+      "returns": "Workspace scope for the original shop’s category and personnel routes.",
       "summary": "Application policy evaluated inside the safe handler interpreter."
     }
   },
@@ -301,7 +301,7 @@
         "::app::categories"
       ],
       "access": {
-        "permission": "app.admin"
+        "permission": "tickets.categories"
       },
       "operations": {
         "GET": "schemas/admin.json"
@@ -318,7 +318,7 @@
         "::app::save_category"
       ],
       "access": {
-        "permission": "app.admin"
+        "permission": "tickets.categories"
       },
       "operations": {
         "POST": "schemas/category.json"
@@ -335,7 +335,7 @@
         "::app::personnel"
       ],
       "access": {
-        "permission": "app.admin"
+        "permission": "groups.manage"
       },
       "operations": {
         "GET": "schemas/admin.json"
@@ -352,7 +352,7 @@
         "::app::save_person"
       ],
       "access": {
-        "permission": "app.admin"
+        "permission": "groups.manage"
       },
       "operations": {
         "POST": "schemas/personnel.json"
