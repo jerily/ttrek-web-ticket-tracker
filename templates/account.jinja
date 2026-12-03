@@ -1,8 +1,9 @@
 {% extends "layout-base.jinja" %}
-{% block content %}{% include "widgets.jinja" %}
+{% block content %}
+{% include "icons.jinja" %}{% include "widgets.jinja" %}
   <header class="page-heading">
     <div><span class="eyebrow">{{ widget("ticket_tracker_ui:personal_workspace") }}</span><h1>{{ widget("ticket_tracker_ui:account") }}</h1><p>{{ widget("ticket_tracker_ui:see_the_issues_assigned_to_you_and_manage_your") }}</p></div>
-    <a class="button button-quiet" href="{{ account_prefix }}"><img src="/_ttrek/lucide/settings.svg" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:account_settings") }}</a>
+    <a class="button button-quiet" href="{{ account_prefix }}"><img src="{{ icon_url('lucide/settings') }}" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:account_settings") }}</a>
   </header>
   <div class="panel identity-panel">
     <div class="account-identity">
@@ -12,7 +13,7 @@
     {% include "account-id.jinja" %}
   </div>
   <section class="panel results assigned-issues" aria-labelledby="assigned-heading">
-    <header class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/list-checks.svg" width="20" height="20" alt=""></span><div><h2 id="assigned-heading">{{ widget("ticket_tracker_ui:my_assigned_issues") }} <span class="count-chip">{{ total }}</span></h2><p>{{ widget("ticket_tracker_ui:your_open_issues_appear_before_resolved_ones") }}</p></div></header>
+    <header class="panel-head"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/list-checks') }}" width="20" height="20" alt=""></span><div><h2 id="assigned-heading">{{ widget("ticket_tracker_ui:my_assigned_issues") }} <span class="count-chip">{{ total }}</span></h2><p>{{ widget("ticket_tracker_ui:your_open_issues_appear_before_resolved_ones") }}</p></div></header>
     {% if tickets %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="{{ widget("ticket_tracker_ui:my_assigned_issues") }}">
       <table>
@@ -29,10 +30,10 @@
     </div>
     {% else %}
     <div class="panel-empty">
-      <span class="heading-icon theme-purple"><img src="/_ttrek/lucide/tickets.svg" width="23" height="23" alt=""></span>
+      <span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/tickets') }}" width="23" height="23" alt=""></span>
       {% if not person_name %}
       <h3>{{ widget("ticket_tracker_ui:no_personnel_record_linked") }}</h3><p>{{ widget("ticket_tracker_ui:link_this_account_id_to_a_personnel_record_to") }}</p>
-      {% if is_admin %}<a class="text-link" href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}">{{ widget("ticket_tracker_ui:manage_personnel") }} <img src="/_ttrek/lucide/arrow-right.svg" width="15" height="15" alt=""></a>{% endif %}
+      {% if is_admin %}<a class="text-link" href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}">{{ widget("ticket_tracker_ui:manage_personnel") }} <img src="{{ icon_url('lucide/arrow-right') }}" width="15" height="15" alt=""></a>{% endif %}
       {% elif total > 0 %}
       <h3>{{ widget("ticket_tracker_ui:no_issues_on_this_page") }}</h3><a class="text-link" href="{{ tracker_prefix }}/account{{ team_query }}">{{ widget("ticket_tracker_ui:back_to_the_first_page") }}</a>
       {% else %}

@@ -1,12 +1,13 @@
 {% extends "layout-base.jinja" %}
-{% block content %}{% include "widgets.jinja" %}
+{% block content %}
+{% include "icons.jinja" %}{% include "widgets.jinja" %}
   <header class="page-heading">
     <div><span class="eyebrow">{{ widget("ticket_tracker_ui:ticket_finder") }}</span><h1>{{ widget("ticket_tracker_ui:search_tickets") }}</h1><p>{{ widget("ticket_tracker_ui:find_a_job_by_reference_issue_customer_device_or") }}</p></div>
-    {% if can_edit %}<a class="button button-primary" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="/_ttrek/lucide/plus.svg" width="19" height="19" alt="">{{ widget("ticket_tracker_ui:new_ticket") }}</a>{% endif %}
+    {% if can_edit %}<a class="button button-primary" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="{{ icon_url('lucide/plus') }}" width="19" height="19" alt="">{{ widget("ticket_tracker_ui:new_ticket") }}</a>{% endif %}
   </header>
   <form class="panel finder" method="get" action="{{ tracker_prefix }}/search" role="search" aria-label="{{ widget("ticket_tracker_ui:filter_ticket_results") }}">
     {% if team_id %}<input type="hidden" name="team" value="{{ team_id }}">{% endif %}
-    <label class="field finder-keyword" for="keyword">{{ widget("ticket_tracker_ui:keywords_or_reference") }}<span class="input-icon"><img src="/_ttrek/lucide/search.svg" width="18" height="18" alt=""><input id="keyword" type="search" name="q" value="{{ filters.q }}" maxlength="160" placeholder="{{ widget("ticket_tracker_ui:enter_a_ticket_reference_or_keywords") }}"></span></label>
+    <label class="field finder-keyword" for="keyword">{{ widget("ticket_tracker_ui:keywords_or_reference") }}<span class="input-icon"><img src="{{ icon_url('lucide/search') }}" width="18" height="18" alt=""><input id="keyword" type="search" name="q" value="{{ filters.q }}" maxlength="160" placeholder="{{ widget("ticket_tracker_ui:enter_a_ticket_reference_or_keywords") }}"></span></label>
     <div class="finder-filters">
       <label class="field" for="search-status">{{ widget("ticket_tracker_ui:status") }}<select id="search-status" name="status"><option value="">{{ widget("ticket_tracker_ui:all_statuses") }}</option>{% for choice in statuses %}<option value="{{ choice.id }}"{% if filters.status == choice.id %} selected{% endif %}>{{ choice.label }}</option>{% endfor %}</select></label>
       <label class="field" for="search-category">{{ widget("ticket_tracker_ui:category_2") }}<select id="search-category" name="category"><option value="">{{ widget("ticket_tracker_ui:all_categories") }}</option>{% for choice in categories %}<option value="{{ choice.id }}"{% if filters.category == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}</select></label>
@@ -15,7 +16,7 @@
     </div>
   </form>
   <section class="panel results" aria-labelledby="results-heading">
-    <div class="panel-head"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/tickets.svg" width="20" height="20" alt=""></span><div><h2 id="results-heading">{{ total }} {{ widget("ticket_tracker_ui:ticket") if total == 1 else widget("ticket_tracker_ui:tickets") }}{% if filters.q %} {{ widget("ticket_tracker_ui:found") }}{% endif %}</h2><p>{{ widget("ticket_tracker_ui:matches_are_sorted_by_relevance_for_keyword_searches") if filters.q else widget("ticket_tracker_ui:recently_updated_tickets_appear_first") }}</p></div></div>
+    <div class="panel-head"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/tickets') }}" width="20" height="20" alt=""></span><div><h2 id="results-heading">{{ total }} {{ widget("ticket_tracker_ui:ticket") if total == 1 else widget("ticket_tracker_ui:tickets") }}{% if filters.q %} {{ widget("ticket_tracker_ui:found") }}{% endif %}</h2><p>{{ widget("ticket_tracker_ui:matches_are_sorted_by_relevance_for_keyword_searches") if filters.q else widget("ticket_tracker_ui:recently_updated_tickets_appear_first") }}</p></div></div>
     {% if tickets %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="{{ widget("ticket_tracker_ui:ticket_search_results") }}">
       <table>
@@ -30,7 +31,7 @@
       </table>
     </div>
     {% else %}
-    <div class="panel-empty"><span class="heading-icon theme-purple"><img src="/_ttrek/lucide/search.svg" width="22" height="22" alt=""></span>
+    <div class="panel-empty"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/search') }}" width="22" height="22" alt=""></span>
       {% if total > 0 %}<h3>{{ widget("ticket_tracker_ui:no_tickets_on_this_page") }}</h3><p>{{ widget("ticket_tracker_ui:use_the_previous_page_or_start_another_search") }}</p>
       {% elif filters.q or filters.status or filters.category or filters.assignee %}<h3>{{ widget("ticket_tracker_ui:no_matching_tickets") }}</h3><p>{{ widget("ticket_tracker_ui:try_a_different_keyword_or_remove_a_filter") }}</p>
       {% else %}<h3>{{ widget("ticket_tracker_ui:no_tickets_yet") }}</h3><p>{{ widget("ticket_tracker_ui:create_a_ticket_to_start_building_the_repair_queue") if can_edit else widget("ticket_tracker_ui:there_are_no_tickets_in_this_workspace_yet") }}</p>{% endif %}
