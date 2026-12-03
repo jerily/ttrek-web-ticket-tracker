@@ -54,7 +54,7 @@
         </section>
       </div>
     </div>
-    <div class="form-actions"><a class="button button-quiet" href="{{ tracker_prefix }}/board{{ team_query }}">{{ widget("ticket_tracker_ui:cancel") }}</a><button class="button button-primary" type="submit"><img src="{{ icon_url('lucide/' ~ 'check' if editing else 'plus') }}" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:save_changes") if editing else widget("ticket_tracker_ui:create_ticket") }}</button></div>
+    <div class="form-actions"><a class="button button-quiet" href="{{ tracker_prefix }}/board{{ team_query }}">{{ widget("ticket_tracker_ui:cancel") }}</a><button class="button button-primary" type="submit"><img src="{{ icon_url('lucide/check' if editing else 'lucide/plus') }}" width="18" height="18" alt="">{{ widget("ticket_tracker_ui:save_changes") if editing else widget("ticket_tracker_ui:create_ticket") }}</button></div>
   </form>
   {% for file in attachments %}
   <form id="detach-file-{{ loop.index }}" method="post" action="{{ action }}/attachments/{{ file.public_id|urlencode }}/remove{{ team_query }}" data-confirm="{{ widget("ticket_tracker_ui:remove_this_link_from_the_ticket_the_original_stays") }}" hidden>
