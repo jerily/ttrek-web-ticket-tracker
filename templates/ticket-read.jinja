@@ -1,5 +1,5 @@
-{% extends "layout-base.jinja" %}
-{% block content %}
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="{{ icon_url('lucide/arrow-left') }}" width="17" height="17" alt=""> {{ widget("ticket_tracker_ui:back_to_ticket_board") }}</a>
   <header class="page-heading"><div><span class="eyebrow">{{ ticket.reference }}</span><h1>{{ ticket.title }}</h1><p>{{ ticket.asset if ticket.asset else widget("ticket_tracker_ui:issue_details") }}</p></div><span class="workspace-badge"><img src="{{ icon_url('lucide/lock-keyhole') }}" width="16" height="16" alt=""> {{ widget("ticket_tracker_ui:read_only_access") }}</span></header>

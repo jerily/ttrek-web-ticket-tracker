@@ -1,5 +1,5 @@
-{% extends "layout-base.jinja" %}
-{% block content %}
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <header class="page-heading">
     <div><span class="eyebrow">{{ widget("ticket_tracker_ui:workshop_schedule") }}</span><h1>{{ widget("ticket_tracker_ui:day_plan") }}</h1><p>{{ widget("ticket_tracker_ui:see_what_s_booked_catch_slipping_estimates_and_decide") }}</p></div>

@@ -1,5 +1,5 @@
-{% extends "layout-base.jinja" %}
-{% block content %}
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <header class="page-heading">
     <div><span class="eyebrow">{{ widget("ticket_tracker_ui:personal_workspace") }}</span><h1>{{ widget("ticket_tracker_ui:account") }}</h1><p>{{ widget("ticket_tracker_ui:see_the_issues_assigned_to_you_and_manage_your") }}</p></div>

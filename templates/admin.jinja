@@ -1,5 +1,5 @@
-{% extends "layout-base.jinja" %}
-{% block content %}
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <header class="page-heading">
     <div><span class="eyebrow">{{ widget("ticket_tracker_ui:workspace_settings") }}</span><h1>{{ widget("ticket_tracker_ui:admin_console") if is_legacy else directory }}</h1><p>{{ widget("ticket_tracker_ui:maintain_the_categories_and_personnel_available_to_workspace_name") | replace("%workspace_name%", workspace_name | e) }}</p></div>

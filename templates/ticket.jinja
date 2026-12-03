@@ -1,5 +1,5 @@
-{% extends "layout-base.jinja" %}
-{% block content %}
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="{{ icon_url('lucide/arrow-left') }}" width="17" height="17" alt=""> {{ widget("ticket_tracker_ui:back_to_ticket_board") }}</a>
   <header class="page-heading">
