@@ -45,6 +45,8 @@ proc ::app::admin_page {request user scope table} {
     dict set fields editing [list BOOL [expr {$row ne {}}]]
     dict set fields linked_member [list BOOL [expr {$people && !$legacy && $editing ne {} && [person_is_linked $workspace $editing]}]]
     dict set fields item [list M [string_fields $row {public_id name description position member_id}]]
+    set member [dict getdef $row member_id {}]
+    dict set fields legacy_member_format [list BOOL [expr {$member ne {} && ![regexp {^user_[A-Za-z0-9]{27}$} $member]}]]
     dict set fields csrf [list S [csrf issue]]
     dict set fields notice [list S $notice]
     dict set fields page_number [list N $page]

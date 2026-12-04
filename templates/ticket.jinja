@@ -18,7 +18,7 @@
       <section class="panel" aria-labelledby="issue-heading">
         <header class="panel-head"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/ticket') }}" width="19" height="19" alt=""></span><div><h2 id="issue-heading">{{ widget("ticket_tracker_ui:issue_details") }}</h2><p>{{ widget("ticket_tracker_ui:what_was_reported_and_what_needs_attention") }}</p></div></header>
         <div class="form-stack panel-body">
-          <label class="field" for="ticket-title">{{ widget("ticket_tracker_ui:issue_title") }} <span class="required" aria-hidden="true">*</span><input id="ticket-title" name="title" value="{{ ticket.title }}" required maxlength="140" placeholder="{{ widget("ticket_tracker_ui:a_short_description_of_the_problem") }}"></label>
+          <label class="field" for="ticket-title">{{ widget("ticket_tracker_ui:issue_title") }} <span class="required" aria-hidden="true">*</span><input id="ticket-title" name="title" pattern=".*\S.*" value="{{ ticket.title }}" required maxlength="140" placeholder="{{ widget("ticket_tracker_ui:a_short_description_of_the_problem") }}"></label>
           <div class="field-pair">
             <label class="field" for="ticket-customer">{{ widget("ticket_tracker_ui:customer") }}<input id="ticket-customer" name="customer" value="{{ ticket.customer }}" maxlength="120" placeholder="{{ widget("ticket_tracker_ui:person_or_business") }}"></label>
             <label class="field" for="ticket-asset">{{ widget("ticket_tracker_ui:device_or_site") }}<input id="ticket-asset" name="asset" value="{{ ticket.asset }}" maxlength="160" placeholder="{{ widget("ticket_tracker_ui:device_asset_tag_or_location") }}"></label>
@@ -48,8 +48,8 @@
           <header class="panel-head"><span class="heading-icon theme-amber"><img src="{{ icon_url('lucide/calendar-clock') }}" width="19" height="19" alt=""></span><div><h2 id="estimate-heading">{{ widget("ticket_tracker_ui:schedule_estimate") }}</h2><p>{{ widget("ticket_tracker_ui:set_when_work_is_expected_to_start") }}</p></div></header>
           <div class="panel-body form-stack compact">
             {% if plan_label %}<p class="field-note">{{ widget("ticket_tracker_ui:plan_label_is_prefilled_at_09_00_utc_adjust") | replace("%plan_label%", plan_label | e) }}</p>{% endif %}
-            <label class="field" for="estimate-start">{{ widget("ticket_tracker_ui:estimated_start_utc") }}<input id="estimate-start" type="datetime-local" name="estimate_start" value="{{ ticket.estimate_start }}" step="60" data-estimate-start></label>
-            <label class="field" for="estimate-minutes">{{ widget("ticket_tracker_ui:estimated_duration_minutes") }}<input id="estimate-minutes" type="number" name="estimate_minutes" value="{{ ticket.estimate_minutes }}" min="5" max="1440" step="1" inputmode="numeric" placeholder="{{ widget("ticket_tracker_ui:optional") }}" data-estimate-minutes><small>{{ widget("ticket_tracker_ui:a_start_time_puts_this_ticket_on_the_day") }}</small></label>
+            <label class="field" for="estimate-start">{{ widget("ticket_tracker_ui:estimated_start_utc") }}<input id="estimate-start" type="datetime-local" name="estimate_start" max="9999-12-31T23:59" value="{{ ticket.estimate_start }}" step="60" data-estimate-start></label>
+            <label class="field" for="estimate-minutes">{{ widget("ticket_tracker_ui:estimated_duration_minutes") }}<input id="estimate-minutes" type="text" name="estimate_minutes" value="{{ ticket.estimate_minutes }}" inputmode="numeric" maxlength="4" pattern="0*(?:[5-9]|[1-9][0-9]{1,2}|1[0-3][0-9]{2}|14[0-3][0-9]|1440)" title="{{ widget("ticket_tracker_ui:enter_a_duration_from_5_to_1_440_minutes") }}" placeholder="{{ widget("ticket_tracker_ui:optional") }}" data-estimate-minutes><small>{{ widget("ticket_tracker_ui:a_start_time_puts_this_ticket_on_the_day") }}</small></label>
           </div>
         </section>
       </div>

@@ -10,7 +10,7 @@
     <form class="date-controls" method="get" action="{{ tracker_prefix }}/day-plan" aria-label="{{ widget("ticket_tracker_ui:select_a_planning_date") }}">
       {% if team_id %}<input type="hidden" name="team" value="{{ team_id }}">{% endif %}
       {% if previous_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ previous_day }}{{ team_suffix }}" aria-label="{{ widget("ticket_tracker_ui:previous_day") }}"><img src="{{ icon_url('lucide/chevron-left') }}" width="18" height="18" alt=""></a>{% endif %}
-      <label for="plan-date" class="sr-only">{{ widget("ticket_tracker_ui:planning_date_utc") }}</label><input id="plan-date" type="date" name="date" value="{{ date }}" required>
+      <label for="plan-date" class="sr-only">{{ widget("ticket_tracker_ui:planning_date_utc") }}</label><input id="plan-date" type="date" name="date" value="{{ date }}" max="9999-12-31">
       <button class="button button-small button-quiet" type="submit">{{ widget("ticket_tracker_ui:go") }}</button>
       {% if next_day %}<a class="button icon-button button-quiet" href="{{ tracker_prefix }}/day-plan?date={{ next_day }}{{ team_suffix }}" aria-label="{{ widget("ticket_tracker_ui:next_day") }}"><img src="{{ icon_url('lucide/chevron-right') }}" width="18" height="18" alt=""></a>{% endif %}
       <a class="button button-small button-tonal" href="{{ tracker_prefix }}/day-plan{{ team_query }}">{{ widget("ticket_tracker_ui:today") }}</a>
