@@ -1,6 +1,7 @@
 {
   "format": "ttrek-web-app/1",
   "package": "ttrek-web-ticket-tracker",
+  "assetBundles": ["lucide-icons"],
   "summary": "Workspace ticket boards, intake, assignments and attachments.",
   "safeInterp": {
     "command": "ticket_tracker",
