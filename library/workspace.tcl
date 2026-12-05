@@ -72,11 +72,9 @@ proc ::app::board {request params user} {
 # Apply indexed search or an exact reference within the already scoped query.
 proc ::app::search_scope {q bindings text} {
     if {$text eq {}} {return [list $q $bindings 0]}
-    if {[regexp -nocase {^RD-([0-9]{1,12})$} $text -> digits]} {
-        scan $digits %d reference
-        dict set bindings ref $reference
-        set column [expr {[dict get $bindings workspace] eq {legacy} ? {id} : {workspace_number}}]
-        return [list [persist db_where $q -expr "tickets.$column = :ref"] $bindings 0]
+    if {[regexp -nocase {^T-[1-9][0-9]{2}-[0-9]{3}-[0-9]{3}$} $text]} {
+        dict set bindings ref [string toupper $text]
+        return [list [persist db_where $q -expr {tickets.support_id = :ref}] $bindings 0]
     }
     set words [regexp -all -inline {[[:alnum:]]+} $text]
     if {![llength $words]} {return [list [persist db_where $q -expr {1 = 0}] $bindings 0]}

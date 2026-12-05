@@ -21,7 +21,7 @@ Call `ticket_tracker create-workspace $name $csrf` from a signed-in POST. The tr
 
 Active team membership controls workspace access. The default edit roles are owner, member, technician and administrator. A viewer may open the board. Applications can override the safe policy procedures documented in `app.json`, including `workspace_scope`, `workspace_denied` and `can_edit`. The default directory hook maintains a personnel entry for each enrolled member. Example SAAS overrides workspace access to account for billing and suspension.
 
-Ticket references use a per-workspace counter. Updates and board moves check the submitted revision. Removing a member or category preserves earlier tickets. Full-text searches, day plans and historical assignments are scoped to the authorized workspace.
+Each ticket stores a permanent reference such as `T-123-456-789` from `support_id tickets -prefix T`. Members can search for the full reference within their workspace. Ticket links use the ticket’s public ID. Updates and board moves check the submitted revision. Removing a member or category preserves earlier tickets. Full-text searches, day plans and historical assignments are scoped to the authorized workspace.
 
 ## Generated app handlers
 

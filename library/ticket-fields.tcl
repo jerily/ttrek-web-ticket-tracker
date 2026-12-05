@@ -47,7 +47,7 @@ proc ::app::write_values {q values nullable} {
     dict for {key val} $values {
         if {$val eq {} && $key in $nullable} {
             dict set expressions $key [persist db_null]
-        } elseif {$key in {active priority revision estimate_minutes workspace_number suspended coupon_days}} {
+        } elseif {$key in {active priority revision estimate_minutes suspended coupon_days}} {
             dict set expressions $key [persist db_value $val -type integer]
         } else {
             dict set expressions $key [persist db_value $val -type text]
@@ -84,7 +84,7 @@ proc ::app::option_nodes {table workspace selected} {
 # Define the compact ticket projection shared by the board, finder, and planner.
 proc ::app::ticket_query {} {
     set q [persist db_select tickets -expr {
-        tickets.id, tickets.workspace_number, tickets.public_id, tickets.title, tickets.asset, tickets.customer,
+        tickets.id, tickets.support_id, tickets.public_id, tickets.title, tickets.asset, tickets.customer,
         tickets.status, tickets.priority, tickets.category_id, tickets.assignee_id,
         tickets.estimate_start, tickets.estimate_minutes, tickets.revision,
         categories.name AS category_name, categories.active AS category_active,
@@ -108,11 +108,6 @@ proc ::app::ticket_filters {q workspace filters} {
     return [list $q $bindings]
 }
 
-# New teams get local ticket numbers; preserve existing shop references.
-proc ::app::ticket_reference {row} {
-    return [format {RD-%04d} [dict getdef $row workspace_number [dict get $row id]]]
-}
-
 # Convert a ticket's compact projection into a reusable display node.
 proc ::app::ticket_node {row {now {}}} {
     set status [dict get $row status]
@@ -122,7 +117,7 @@ proc ::app::ticket_node {row {now {}}} {
     set fields [string_fields $row {public_id title asset customer status category_id assignee_id estimate_start category_name assignee_name}]
     set assignee [dict getdef $row assignee_name {}]
     set category [dict getdef $row category_name {}]
-    dict set fields reference [list S [ticket_reference $row]]
+    dict set fields reference [list S [dict get $row support_id]]
     dict set fields status_label [list S [status_label $status]]
     dict set fields priority [list N $priority]
     dict set fields priority_label [list S [package_text ttrek-web-ticket-tracker [lindex {{} low normal high urgent} $priority]]]

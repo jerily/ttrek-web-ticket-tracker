@@ -12,14 +12,6 @@
       "unique": [["owner_id", "name"]]
     },
     {
-      "name": "workspace_counters",
-      "columns": {
-        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "workspace_id": {"type":"text", "not_null":true, "unique":true},
-        "ticket_number": {"type":"integer", "not_null":true, "default":0}
-      }
-    },
-    {
       "name": "categories",
       "columns": {
         "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
@@ -55,7 +47,7 @@
       "name": "tickets",
       "columns": {
         "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
-        "workspace_number": {"type":"integer"},
+        "support_id": {"type":"varchar", "length":13, "not_null":true, "unique":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
         "public_id": {"type":"text", "not_null":true, "unique":true},
         "title": {"type":"text", "not_null":true},
@@ -83,8 +75,7 @@
         {"name":"ticket_assignee", "columns":["assignee_id"]},
         {"name":"ticket_schedule", "columns":["estimate_start"]},
         {"name":"ticket_workspace_stage", "columns":["workspace_id", "status", "priority", "updated_at"]},
-        {"name":"ticket_workspace_plan", "columns":["workspace_id", "estimate_start"]},
-        {"name":"ticket_workspace_number", "columns":["workspace_id", "workspace_number"]}
+        {"name":"ticket_workspace_plan", "columns":["workspace_id", "estimate_start"]}
       ],
       "virtual": {"search":{"type":"fulltext", "document_id":"id", "columns":["title", "description", "customer", "asset", "work_notes"]}}
     },

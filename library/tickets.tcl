@@ -15,7 +15,7 @@ proc ::app::ticket_form {row user scope options} {
     set fields [string_fields $row {title description customer asset work_notes status category_id assignee_id estimate_start estimate_minutes public_id}]
     dict set fields priority [list N [dict get $row priority]]
     dict set fields revision [list N [dict getdef $row revision 1]]
-    if {$editing} {set reference [ticket_reference $row]}
+    if {$editing} {set reference [dict get $row support_id]}
     set title [expr {$editing ? $reference : [package_text ttrek-web-ticket-tracker new_ticket]}]
     set action [package_url ttrek-web-ticket-tracker /tickets]
     if {$editing} {append action / [urlencode [dict get $row public_id]]}
@@ -68,7 +68,7 @@ proc ::app::read_ticket {row user scope} {
     dict set row category_active [dict getdef $category active 1]
     dict set row assignee_active [dict getdef $person active 1]
     set detail [dict merge [lindex [ticket_node $row] 1] [string_fields $row {description work_notes}]]
-    set fields [page_fields $user $scope ticket [ticket_reference $row]]
+    set fields [page_fields $user $scope ticket [dict get $row support_id]]
     dict set fields ticket [list M $detail]
     dict set fields attachments [list L [ticket_attachment_nodes $workspace [dict get $row public_id] $user]]
     dict set fields editing {BOOL 1}
@@ -143,9 +143,7 @@ proc ::app::create_ticket {request params user} {
     set id [public_id ticket]
     dict set values public_id $id
     dict set values workspace_id $workspace
-    if {$workspace ne {legacy}} {
-        dict set values workspace_number [persist db_increment workspace_counters [dict create workspace_id $workspace] ticket_number]
-    }
+    dict set values support_id [support_id tickets -prefix T]
     dict set values created_at [dict get $values updated_at]
     persist db_execute [write_values [persist db_insert tickets] $values {category_id assignee_id estimate_start estimate_minutes}]
     save_ticket_attachments $workspace $id $user $attachments
