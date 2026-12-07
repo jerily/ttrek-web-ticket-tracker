@@ -35,6 +35,7 @@ proc ::app::board_fields {user scope filters} {
     dict set fields categories [option_nodes categories $workspace [dict getdef $filters category {}]]
     dict set fields personnel [option_nodes personnel $workspace [dict getdef $filters assignee {}]]
     dict set fields csrf [list S [expr {[can_edit $scope] ? [csrf issue] : {}}]]
+    if {[can_edit $scope]} {dict set fields drag_module [list S [dict get [asset resolve drag-and-drop] module]]}
     set metrics {}
     foreach {key name icon theme} {open open_tickets tickets purple working in_progress wrench blue today scheduled_today calendar-days amber resolved resolved circle-check green} {
         lappend metrics [list M [dict create label [list S [package_text ttrek-web-ticket-tracker $name]] value [list S [dict get $stats $key]] icon [list S $icon] theme [list S $theme]]]

@@ -26,3 +26,5 @@ Each ticket stores a permanent reference such as `T-123-456-789` from `support_i
 ## Generated app handlers
 
 Read the package’s command signatures, permissions, and examples in the [handler command reference](docs/ttrek-web-ticket-tracker.md).
+
+On the board, editors can drag a card by its header grip into another stage or change its status in the ticket editor. Within a stage, tickets appear in priority and update order.

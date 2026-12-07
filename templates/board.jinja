@@ -49,6 +49,12 @@
     {% endif %}
 
     <p class="board-scroll-hint">{{ widget("ticket_tracker_ui:scroll_across_to_see_all_five_stages") }}</p>
+    {% if can_edit %}
+    <script type="module" src="{{ drag_module }}"></script>
+    <form method="post" data-transfer-field="status">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status">
+      <input type="hidden" name="category" value="{{ filters.category }}"><input type="hidden" name="assignee" value="{{ filters.assignee }}">
+    {% endif %}
     <div class="lanes-wrap" tabindex="0" role="region" aria-label="{{ widget("ticket_tracker_ui:kanban_columns") }}">
       <div class="lanes" data-kanban>
         {% for column in columns %}
@@ -57,10 +63,11 @@
             <span class="stage-dot" aria-hidden="true"></span><h3 id="stage-{{ column.id }}">{{ column.label }}</h3>
             <span class="lane-count">{{ column.total }}</span>
           </header>
-          <div class="lane-body">
+          <div class="lane-body"{% if can_edit %} data-drop-value="{{ column.id }}"{% endif %}>
             {% for ticket in column.rows %}
-            <article class="ticket-card"{% if can_edit %} draggable="true" data-ticket data-move-url="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}/move{{ team_query }}" data-revision="{{ ticket.revision }}"{% endif %}>
-              <div class="card-top"><span class="ticket-ref">{{ ticket.reference }}</span><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></div>
+            <article class="ticket-card"{% if can_edit %} data-drag-key="{{ ticket.public_id }}"{% endif %}>
+              {% if can_edit %}<button type="submit" hidden data-drag-submit formaction="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}/move{{ team_query }}" name="revision" value="{{ ticket.revision }}"></button>{% endif %}
+              <div class="card-top"{% if can_edit %} data-drag-handle{% endif %}>{% if can_edit %}<img class="ticket-grip" src="{{ icon_url('lucide/grip-vertical') }}" alt="" width="16" height="16" draggable="false">{% endif %}<span class="ticket-ref">{{ ticket.reference }}</span><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></div>
               <h4><a href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a></h4>
               {% if ticket.asset %}<p class="card-asset">{{ ticket.asset }}</p>{% endif %}
               {% if ticket.category_name %}<p class="category-pill">{{ ticket.category_name }}{% if ticket.removed_category %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</p>{% endif %}
@@ -82,11 +89,7 @@
         {% endfor %}
       </div>
     </div>
-    {% if can_edit %}<form method="post" action="{{ tracker_prefix }}/board" data-move-form hidden>
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <input type="hidden" name="revision"><input type="hidden" name="status">
-      <input type="hidden" name="category" value="{{ filters.category }}"><input type="hidden" name="assignee" value="{{ filters.assignee }}">
-    </form>{% endif %}
+    {% if can_edit %}</form>{% endif %}
   </section>
 
   <aside class="plan-strip" aria-label="{{ widget("ticket_tracker_ui:day_planning") }}">
