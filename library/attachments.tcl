@@ -29,11 +29,9 @@ proc ::app::selected_ticket_files {workspace body ticket_id} {
 
 # Record validated metadata in the ticket transaction; never publish the original file.
 proc ::app::save_ticket_attachments {workspace ticket_id user selected} {
-    set name [dict getdef $user display_name {}]
-    if {$name eq {}} {set name {Staff member}}
     foreach file $selected {
         set values [dict create public_id [public_id attachment] workspace_id $workspace ticket_id $ticket_id \
-            file_id [dict get $file id] uploader_id [dict get $user id] uploader_name $name \
+            file_id [dict get $file id] uploader_id [dict get $user id] \
             filename [dict get $file filename] size_bytes [dict get $file size]]
         set q [persist db_values [persist db_insert ticket_attachments] $values]
         persist db_execute [persist db_on_conflict $q {ticket_id file_id} {}]
@@ -49,11 +47,14 @@ proc ::app::file_size_label {bytes} {
 
 # Show staff the linked files, with an open link only for a file's owner.
 proc ::app::ticket_attachment_nodes {workspace ticket_id user} {
-    set q [persist db_where [scoped [persist db_select ticket_attachments] ticket_attachments] -expr {ticket_id = :ticket}]
-    set q [persist db_limit [persist db_order_by $q -expr {id DESC}] 32]
+    set q [persist db_select ticket_attachments -expr {ticket_attachments.public_id, ticket_attachments.file_id, ticket_attachments.filename, ticket_attachments.size_bytes, ticket_attachments.uploader_id, team_memberships.display_name}]
+    set q [persist db_join $q team_memberships -expr {ticket_attachments.workspace_id = team_memberships.workspace_id AND ticket_attachments.uploader_id = team_memberships.member_id}]
+    set q [persist db_where [scoped $q ticket_attachments] -expr {ticket_attachments.ticket_id = :ticket}]
+    set q [persist db_limit [persist db_order_by $q -expr {ticket_attachments.id DESC}] 32]
     set nodes {}
     foreach row [dict get [persist db_execute $q -params [dict create workspace $workspace ticket $ticket_id]] rows] {
-        set fields [string_fields $row {public_id filename uploader_name}]
+        set fields [string_fields $row {public_id filename}]
+        dict set fields uploader_name [list S [team_display_name [dict get $row uploader_id] [dict get $row display_name]]]
         set owner [expr {[dict get $row uploader_id] eq [dict get $user id]}]
         set url {}
         if {$owner && [dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {

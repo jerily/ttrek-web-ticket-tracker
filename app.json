@@ -1,7 +1,10 @@
 {
   "format": "ttrek-web-app/1",
   "package": "ttrek-web-ticket-tracker",
-  "assetBundles": ["lucide-icons", "drag-and-drop"],
+  "assetBundles": [
+    "lucide-icons",
+    "drag-and-drop"
+  ],
   "summary": "Workspace ticket boards, intake, assignments and attachments.",
   "safeInterp": {
     "command": "ticket_tracker",
@@ -14,7 +17,11 @@
       "default": "/",
       "allowRoot": true
     },
-    "docs": "README.md"
+    "docs": "README.md",
+    "requires": [
+      "ttrek-web-team",
+      "ttrek-web-user"
+    ]
   },
   "inputs": {},
   "router": {
@@ -43,11 +50,6 @@
         "scope"
       ],
       "returns": "Whether this member may change tickets.",
-      "summary": "Application policy evaluated inside the safe handler interpreter."
-    },
-    "::app::legacy_scope": {
-      "arguments": [],
-      "returns": "Workspace scope for the original shop’s category and personnel routes.",
       "summary": "Application policy evaluated inside the safe handler interpreter."
     }
   },
@@ -258,106 +260,89 @@
       }
     },
     {
-      "id": "team.personnel",
-      "summary": "Let a workspace owner manage the team’s assignment roster.",
+      "id": "settings.categories",
+      "summary": "Open Ticket Tracker Categories for an authorized workspace.",
       "methods": [
         "GET"
       ],
-      "path": "/team/personnel",
+      "path": "/settings/ticket-tracker/categories",
       "handler": [
-        "::app::team_personnel"
+        "::app::category_widget"
       ],
       "access": {
         "signedIn": true
       },
       "operations": {
-        "GET": "schemas/team-directory.json"
+        "GET": "schemas/tracker-settings.json"
       }
     },
     {
-      "id": "team.person-save",
-      "summary": "Manage people listed for ticket assignment within the team.",
+      "id": "settings.team-members",
+      "summary": "Open Ticket Tracker Team Members for an authorized workspace.",
       "methods": [
-        "POST"
+        "GET"
       ],
-      "path": "/team/personnel",
+      "path": "/settings/ticket-tracker/team-members",
       "handler": [
-        "::app::save_team_person"
+        "::app::team_members_widget"
       ],
       "access": {
         "signedIn": true
       },
       "operations": {
-        "POST": "schemas/personnel.json"
+        "GET": "schemas/tracker-settings.json"
       }
+    }
+  ],
+  "widgets": {
+    "namespace": "ticket_tracker",
+    "elements": {
+      "categories": {
+        "template": "tracker-widget.jinja",
+        "access": {
+          "permission": "tickets.categories"
+        },
+        "prepare": [
+          "::ttrek::web::tracker::widget",
+          {
+            "bind": "config"
+          },
+          "category_widget"
+        ]
+      },
+      "team_members": {
+        "template": "tracker-widget.jinja",
+        "access": {
+          "permission": "tickets.team_members"
+        },
+        "prepare": [
+          "::ttrek::web::tracker::widget",
+          {
+            "bind": "config"
+          },
+          "team_members_widget"
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "widget": "ticket_tracker/categories",
+      "into": [
+        "console/admin"
+      ],
+      "display": "detail",
+      "labelKey": "ticket_tracker_ui:tracker_categories",
+      "order": 30
     },
     {
-      "id": "admin.categories",
-      "summary": "Manage the original shop’s ticket categories.",
-      "methods": [
-        "GET"
+      "widget": "ticket_tracker/team_members",
+      "into": [
+        "console/admin"
       ],
-      "path": "/admin/categories",
-      "handler": [
-        "::app::categories"
-      ],
-      "access": {
-        "permission": "tickets.categories"
-      },
-      "operations": {
-        "GET": "schemas/admin.json"
-      }
-    },
-    {
-      "id": "admin.category-save",
-      "summary": "Add, edit, or remove an original shop category.",
-      "methods": [
-        "POST"
-      ],
-      "path": "/admin/categories",
-      "handler": [
-        "::app::save_category"
-      ],
-      "access": {
-        "permission": "tickets.categories"
-      },
-      "operations": {
-        "POST": "schemas/category.json"
-      }
-    },
-    {
-      "id": "admin.personnel",
-      "summary": "Manage the original shop’s technicians and staff access.",
-      "methods": [
-        "GET"
-      ],
-      "path": "/admin/personnel",
-      "handler": [
-        "::app::personnel"
-      ],
-      "access": {
-        "permission": "groups.manage"
-      },
-      "operations": {
-        "GET": "schemas/admin.json"
-      }
-    },
-    {
-      "id": "admin.person-save",
-      "summary": "Save an original shop personnel entry or staff grant.",
-      "methods": [
-        "POST"
-      ],
-      "path": "/admin/personnel",
-      "handler": [
-        "::app::save_person"
-      ],
-      "access": {
-        "permission": "groups.manage"
-      },
-      "operations": {
-        "POST": "schemas/personnel.json"
-      }
+      "display": "detail",
+      "labelKey": "ticket_tracker_ui:tracker_team_members",
+      "order": 40
     }
   ]
 }

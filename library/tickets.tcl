@@ -31,7 +31,7 @@ proc ::app::ticket_form {row user scope options} {
     dict set page ticket [list M $fields]
     dict set page statuses [stage_nodes]
     dict set page categories [option_nodes categories $workspace [dict getdef $row category_id {}]]
-    dict set page personnel [option_nodes personnel $workspace [dict getdef $row assignee_id {}]]
+    dict set page assignees [option_nodes team_memberships $workspace [dict getdef $row assignee_id {}]]
     dict set page csrf [list S [csrf issue]]
     dict set page notice [list S $notice]
     dict set page plan_label [list S $plan_label]
@@ -62,9 +62,10 @@ proc ::app::new_ticket {request params user} {
 proc ::app::read_ticket {row user scope} {
     set workspace [dict get $scope workspace_id]
     set category [find_row categories $workspace [dict getdef $row category_id {}]]
-    set person [find_row personnel $workspace [dict getdef $row assignee_id {}]]
+    set person [find_row team_memberships $workspace [dict getdef $row assignee_id {}]]
     dict set row category_name [dict getdef $category name {}]
-    dict set row assignee_name [dict getdef $person name {}]
+    dict set row assignee_account [dict getdef $person member_id {}]
+    dict set row assignee_name [dict getdef $person display_name {}]
     dict set row category_active [dict getdef $category active 1]
     dict set row assignee_active [dict getdef $person active 1]
     set detail [dict merge [lindex [ticket_node $row] 1] [string_fields $row {description work_notes}]]
@@ -100,7 +101,7 @@ proc ::app::ticket_values {workspace body existing} {
     if {[dict get $values title] eq {} || [dict get $values description] eq {}} {
         error [package_text ttrek-web-ticket-tracker enter_both_an_issue_title_and_a_description] {} {APP INPUT}
     }
-    foreach {key table message} [list category_id categories [package_text ttrek-web-ticket-tracker choose_an_active_category] assignee_id personnel [package_text ttrek-web-ticket-tracker choose_an_active_technician]] {
+    foreach {key table message} [list category_id categories [package_text ttrek-web-ticket-tracker choose_an_active_category] assignee_id team_memberships [package_text ttrek-web-ticket-tracker choose_an_active_technician]] {
         set id [dict get $values $key]
         if {$id ne {} && $id ne [dict getdef $existing $key {}]} {
             set choice [find_row $table $workspace $id]
@@ -208,14 +209,10 @@ proc ::app::move_ticket {request params user} {
     redirect [workspace_url $workspace [package_url ttrek-web-ticket-tracker /board] $body {category assignee moved}]
 }
 
-# Resolve a workspace through the application's route policy, including a default legacy board.
+# Resolve a workspace through the application's route policy, requiring membership in the selected workspace.
 proc ::app::tracker_scope {request user workspace} {
     dict set request input query team $workspace
     set scope [workspace_scope $request $user]
-    if {$workspace eq "legacy" && $scope eq {}} {
-        dict unset request input query team
-        set scope [workspace_scope $request $user]
-    }
     if {[dict getdef $scope workspace_id {}] eq $workspace} {return $scope}
     return {}
 }
@@ -232,12 +229,11 @@ proc ::app::tracker_page {args} {
 # Page through the member's active memberships and apply the same policy as opening a board.
 proc ::app::tracker_workspaces {request user page} {
     set q [persist db_select team_memberships -columns workspace_id]
-    set q [persist db_where $q -expr {member_id = :member AND active = 1 AND workspace_id <> 'legacy'}]
+    set q [persist db_where $q -expr {member_id = :member AND active = 1}]
     set q [persist db_order_by $q -expr {id ASC}]
     set q [persist db_offset [persist db_limit $q 11] [expr {($page - 1) * 10}]]
     set candidates [dict get [persist db_execute $q -params [dict create member [dict get $user id]]] rows]
     set ids [lmap row [lrange $candidates 0 9] {dict get $row workspace_id}]
-    if {$page == 1} {set ids [linsert $ids 0 legacy]}
     set rows {}
     foreach id $ids {
         set scope [tracker_scope $request $user $id]
@@ -249,7 +245,7 @@ proc ::app::tracker_workspaces {request user page} {
 }
 
 # Creation is idempotent for a given owner and trimmed name. The caller's
-# request transaction also covers membership and the assignment directory.
+# request transaction also covers membership for the owner.
 proc ::app::tracker_create_workspace {request user name token} {
     if {[dict get $request method] ne "POST" || ![csrf verify $token]} {
         throw {TTREK DATA 403} [package_text ttrek-web-ticket-tracker creating_a_workspace_requires_a_verified_form_submission]
@@ -288,7 +284,12 @@ proc ::app::ticket_tracker_command {request user operation args} {
         set q [scoped [ticket_query] tickets]
         set q [persist db_order_by $q -expr {tickets.id DESC}]
         set q [persist db_offset [persist db_limit $q 20] [expr {($page-1)*20}]]
-        return [dict get [persist db_execute $q -params [dict create workspace $workspace]] rows]
+        set issues {}
+        foreach row [dict get [persist db_execute $q -params [dict create workspace $workspace]] rows] {
+            dict set row assignee_name [team_display_name [dict getdef $row assignee_account {}] [dict getdef $row assignee_name {}]]
+            lappend issues [dict remove $row assignee_account]
+        }
+        return $issues
     }
     lassign $args id value revision
     if {$operation eq "get" && [llength $args] == 1} {
@@ -302,7 +303,7 @@ proc ::app::ticket_tracker_command {request user operation args} {
     if {[dict getdef $request method {}] ne "POST" || ![can_edit $scope]} {throw {TTREK DATA 403} [package_text ttrek-web-ticket-tracker ticket_edit_access_required]}
     if {[find_row tickets $workspace $id] eq {}} {throw {TTREK DATA 404} [package_text ttrek-web-ticket-tracker ticket_not_found]}
     if {$operation eq "assign"} {
-        if {$value ne {} && ![dict getdef [find_row personnel $workspace $value] active 0]} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker choose_an_active_technician]}
+        if {$value ne {} && ![dict getdef [find_row team_memberships $workspace $value] active 0]} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker choose_an_active_technician]}
         set values [dict create assignee_id $value]
     } else {
         if {$value ni [lmap stage [stages] {lindex $stage 0}]} {throw {TTREK DATA 422} [package_text ttrek-web-ticket-tracker unknown_ticket_status]}

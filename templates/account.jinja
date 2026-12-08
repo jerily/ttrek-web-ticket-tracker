@@ -8,7 +8,7 @@
   <div class="panel identity-panel">
     <div class="account-identity">
       <span class="avatar" aria-hidden="true">{{ avatar }}</span>
-      <div><strong>{{ account_label }}</strong><p>{{ workspace_role }}{% if person_name %} {{ widget("ticket_tracker_ui:linked_to_person_name") | replace("%person_name%", person_name | e) }}{% endif %}</p></div>
+      <div><strong>{{ account_label }}</strong><p>{{ workspace_role }}</p></div>
     </div>
     {% include "account-id.jinja" %}
   </div>
@@ -31,10 +31,7 @@
     {% else %}
     <div class="panel-empty">
       <span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/tickets') }}" width="23" height="23" alt=""></span>
-      {% if not person_name %}
-      <h3>{{ widget("ticket_tracker_ui:no_personnel_record_linked") }}</h3><p>{{ widget("ticket_tracker_ui:link_this_account_id_to_a_personnel_record_to") }}</p>
-      {% if is_admin %}<a class="text-link" href="{{ tracker_prefix }}{{ admin_prefix }}/personnel{{ team_query }}">{{ widget("ticket_tracker_ui:manage_personnel") }} <img src="{{ icon_url('lucide/arrow-right') }}" width="15" height="15" alt=""></a>{% endif %}
-      {% elif total > 0 %}
+      {% if total > 0 %}
       <h3>{{ widget("ticket_tracker_ui:no_issues_on_this_page") }}</h3><a class="text-link" href="{{ tracker_prefix }}/account{{ team_query }}">{{ widget("ticket_tracker_ui:back_to_the_first_page") }}</a>
       {% else %}
       <h3>{{ widget("ticket_tracker_ui:no_issues_assigned_to_you_yet") }}</h3><p>{{ widget("ticket_tracker_ui:issues_will_appear_here_when_you_re_selected_as") }}</p>
