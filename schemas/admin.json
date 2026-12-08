@@ -1,7 +1,0 @@
-{
-  "parameters": [
-    {"name":"edit", "in":"query", "schema":{"type":"string", "maxLength":64}},
-    {"name":"saved", "in":"query", "schema":{"type":"string", "enum":["added", "updated", "removed"]}},
-    {"name":"page", "in":"query", "schema":{"type":"integer", "minimum":1, "maximum":10000}}
-  ]
-}

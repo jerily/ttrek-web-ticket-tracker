@@ -33,7 +33,7 @@ proc ::app::board_fields {user scope filters} {
         set counts [board_counts $workspace $filters]
     }
     dict set fields categories [option_nodes categories $workspace [dict getdef $filters category {}]]
-    dict set fields personnel [option_nodes personnel $workspace [dict getdef $filters assignee {}]]
+    dict set fields assignees [option_nodes team_memberships $workspace [dict getdef $filters assignee {}]]
     dict set fields csrf [list S [expr {[can_edit $scope] ? [csrf issue] : {}}]]
     if {[can_edit $scope]} {dict set fields drag_module [list S [dict get [asset resolve drag-and-drop] module]]}
     set metrics {}
@@ -112,7 +112,7 @@ proc ::app::search {request params user} {
     dict set fields filters [list M [string_fields $filters {q status category assignee}]]
     dict set fields statuses [stage_nodes]
     dict set fields categories [option_nodes categories $workspace [dict getdef $filters category {}]]
-    dict set fields personnel [option_nodes personnel $workspace [dict getdef $filters assignee {}]]
+    dict set fields assignees [option_nodes team_memberships $workspace [dict getdef $filters assignee {}]]
     dict set fields tickets [list L $rows]
     dict set fields total [list N $total]
     dict set fields page_number [list N $page]
@@ -155,8 +155,8 @@ proc ::app::day_plan {request params user} {
     foreach row [dict get [persist db_execute $q -params $bindings] rows] {
         lappend agenda [ticket_node $row $now]
     }
-    set q [persist db_select tickets -expr {COUNT(*) AS total, SUM(tickets.estimate_minutes) AS minutes, COUNT(personnel.id) AS assigned}]
-    set q [persist db_join $q personnel -expr {tickets.assignee_id = personnel.public_id AND tickets.workspace_id = personnel.workspace_id AND personnel.active = 1} -type left]
+    set q [persist db_select tickets -expr {COUNT(*) AS total, SUM(tickets.estimate_minutes) AS minutes, COUNT(team_memberships.id) AS assigned}]
+    set q [persist db_join $q team_memberships -expr {tickets.assignee_id = team_memberships.public_id AND tickets.workspace_id = team_memberships.workspace_id AND team_memberships.active = 1} -type left]
     set q [persist db_where [scoped $q tickets] -expr $range]
     set totals [lindex [dict get [persist db_execute $q -params $bindings] rows] 0]
     set queue_scope {tickets.status <> 'resolved' AND (tickets.estimate_start IS NULL OR tickets.estimate_start < :start)}

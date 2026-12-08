@@ -1,0 +1,6 @@
+{% include "widgets.jinja" %}
+{% if workspaces %}<p>{{ widget("ticket_tracker_ui:choose_workspace") }}</p>
+<ul>{% for workspace in workspaces %}<li><a href="?team={{ workspace.id | urlencode }}">{{ workspace.name }}</a></li>{% endfor %}</ul>
+{% else %}<p>{{ widget("ticket_tracker_ui:no_manageable_workspaces") }}</p>{% endif %}
+{% if previous %}<a href="?workspace_page={{ previous }}">{{ widget("ticket_tracker_ui:previous") }}</a>{% endif %}
+{% if next %}<a href="?workspace_page={{ next }}">{{ widget("ticket_tracker_ui:next") }}</a>{% endif %}

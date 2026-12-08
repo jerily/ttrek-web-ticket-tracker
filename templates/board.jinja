@@ -36,7 +36,7 @@
         <label for="board-assignee">{{ widget("ticket_tracker_ui:technician_2") }}
           <select id="board-assignee" name="assignee">
             <option value="">{{ widget("ticket_tracker_ui:all_technicians") }}</option>
-            {% for choice in personnel %}<option value="{{ choice.id }}"{% if filters.assignee == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}
+            {% for choice in assignees %}<option value="{{ choice.id }}"{% if filters.assignee == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}
           </select>
         </label>
         <button class="button button-small button-quiet" type="submit"><img src="{{ icon_url('lucide/list-filter') }}" width="17" height="17" alt="">{{ widget("ticket_tracker_ui:filter") }}</button>

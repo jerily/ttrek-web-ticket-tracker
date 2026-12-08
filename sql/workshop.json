@@ -14,39 +14,24 @@
     {
       "name": "categories",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
+        "workspace_id": {"type":"text", "not_null":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
         "public_id": {"type":"text", "not_null":true, "unique":true},
         "name": {"type":"text", "not_null":true},
-        "name_key": {"type":"text", "not_null":true, "unique":true},
+        "name_key": {"type":"text", "not_null":true},
         "description": {"type":"text", "not_null":true, "default":""},
         "active": {"type":"integer", "not_null":true, "default":1, "check":"active IN (0, 1)"}
       },
+      "unique": [["workspace_id", "name_key"]],
       "indexes": [
         {"name":"category_active_name", "columns":["active", "name"]},
         {"name":"category_workspace_name", "columns":["workspace_id", "active", "name"]}
       ]
     },
     {
-      "name": "personnel",
-      "columns": {
-        "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
-        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "public_id": {"type":"text", "not_null":true, "unique":true},
-        "name": {"type":"text", "not_null":true},
-        "position": {"type":"text", "not_null":true, "default":""},
-        "member_id": {"type":"text", "unique":true},
-        "active": {"type":"integer", "not_null":true, "default":1, "check":"active IN (0, 1)"}
-      },
-      "indexes": [
-        {"name":"personnel_active_name", "columns":["active", "name"]},
-        {"name":"personnel_workspace_name", "columns":["workspace_id", "active", "name"]}
-      ]
-    },
-    {
       "name": "tickets",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
+        "workspace_id": {"type":"text", "not_null":true},
         "support_id": {"type":"varchar", "length":13, "not_null":true, "unique":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
         "public_id": {"type":"text", "not_null":true, "unique":true},
@@ -67,7 +52,7 @@
       },
       "foreign_keys": [
         {"columns":["category_id"], "table":"categories", "referenced_columns":["public_id"]},
-        {"columns":["assignee_id"], "table":"personnel", "referenced_columns":["public_id"]}
+        {"columns":["assignee_id"], "table":"team_memberships", "referenced_columns":["public_id"]}
       ],
       "indexes": [
         {"name":"ticket_stage_order", "columns":["status", "priority", "updated_at"]},
@@ -82,13 +67,12 @@
     {
       "name": "ticket_attachments",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true, "default":"legacy"},
+        "workspace_id": {"type":"text", "not_null":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
         "public_id": {"type":"text", "not_null":true, "unique":true},
         "ticket_id": {"type":"text", "not_null":true},
         "file_id": {"type":"text", "not_null":true},
         "uploader_id": {"type":"text", "not_null":true},
-        "uploader_name": {"type":"text", "not_null":true},
         "filename": {"type":"text", "not_null":true},
         "size_bytes": {"type":"integer", "not_null":true, "check":"size_bytes >= 0"}
       },

@@ -56,27 +56,30 @@ proc ::app::write_values {q values nullable} {
     return [persist db_values $q $expressions -expressions]
 }
 
-# Load active categories or personnel, and retain the selected historic value if needed.
+# Keep the current selection even when a member or category has been removed.
 proc ::app::option_nodes {table workspace selected} {
-    set q [scoped [persist db_select $table -columns {public_id name active}] $table]
-    set q [persist db_where $q -expr {active = 1 OR public_id = :selected}]
-    set q [persist db_limit [persist db_order_by $q -expr {active DESC, name ASC, id ASC}] 100]
+    set order {active DESC, name ASC, id ASC}
+    if {$table eq "team_memberships"} {set order {active DESC, display_name ASC, id ASC}}
+    set q [persist db_where [scoped [persist db_select $table] $table] -expr {active = 1 OR public_id = :selected}]
+    set q [persist db_limit [persist db_order_by $q -expr $order] 100]
     set rows [dict get [persist db_execute $q -params [dict create workspace $workspace selected $selected]] rows]
-    set added 0
+    if {$selected ne {} && $selected ni [lmap row $rows {dict get $row public_id}]} {
+        set row [find_row $table $workspace $selected]
+        if {$row ne {}} {lappend rows $row}
+    }
+    set names {}
+    if {$table eq "team_memberships"} {
+        set names [team_member_names $rows]
+    }
     set nodes {}
     foreach row $rows {
-        if {[dict get $row public_id] eq $selected} {set added 1}
-        set name [dict get $row name]
+        if {$table eq "team_memberships"} {
+            set name [dict get $names [dict get $row member_id]]
+        } else {
+            set name [dict get $row name]
+        }
         if {![dict get $row active]} {append name { (removed)}}
         lappend nodes [list M [dict create id [list S [dict get $row public_id]] name [list S $name]]]
-    }
-    if {$selected ne {} && !$added} {
-        set row [find_row $table $workspace $selected]
-        if {$row ne {}} {
-            set name [dict get $row name]
-            if {![dict get $row active]} {append name { (removed)}}
-            lappend nodes [list M [dict create id [list S $selected] name [list S $name]]]
-        }
     }
     return [list L $nodes]
 }
@@ -88,10 +91,10 @@ proc ::app::ticket_query {} {
         tickets.status, tickets.priority, tickets.category_id, tickets.assignee_id,
         tickets.estimate_start, tickets.estimate_minutes, tickets.revision,
         categories.name AS category_name, categories.active AS category_active,
-        personnel.name AS assignee_name, personnel.active AS assignee_active
+        team_memberships.member_id AS assignee_account, team_memberships.display_name AS assignee_name, team_memberships.active AS assignee_active
     }]
     set q [persist db_join $q categories -expr {tickets.category_id = categories.public_id AND tickets.workspace_id = categories.workspace_id} -type left]
-    return [persist db_join $q personnel -expr {tickets.assignee_id = personnel.public_id AND tickets.workspace_id = personnel.workspace_id} -type left]
+    return [persist db_join $q team_memberships -expr {tickets.assignee_id = team_memberships.public_id AND tickets.workspace_id = team_memberships.workspace_id} -type left]
 }
 
 # Apply bound status, category, and assignee filters to a ticket query.
@@ -114,8 +117,9 @@ proc ::app::ticket_node {row {now {}}} {
     set priority [dict get $row priority]
     set estimate [dict getdef $row estimate_start {}]
     set minutes [dict getdef $row estimate_minutes {}]
+    set assignee [team_display_name [dict getdef $row assignee_account {}] [dict getdef $row assignee_name {}]]
+    dict set row assignee_name $assignee
     set fields [string_fields $row {public_id title asset customer status category_id assignee_id estimate_start category_name assignee_name}]
-    set assignee [dict getdef $row assignee_name {}]
     set category [dict getdef $row category_name {}]
     dict set fields reference [list S [dict get $row support_id]]
     dict set fields status_label [list S [status_label $status]]
