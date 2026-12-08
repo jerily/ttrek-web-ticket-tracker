@@ -1,6 +1,6 @@
 {
   "name": "ttrek-web-ticket-tracker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "license": "UNLICENSED",
   "description": "Workspace ticket boards, triage, search, scheduling, team assignments and file attachments.",
   "url": "https://github.com/jerily/ttrek-web-ticket-tracker",

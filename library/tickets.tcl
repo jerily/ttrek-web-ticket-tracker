@@ -25,7 +25,7 @@ proc ::app::ticket_form {row user scope options} {
         updated {set notice [package_text ttrek-web-ticket-tracker changes_saved_the_board_and_day_plan_are_up]}
     }
     set page [page_fields $user $scope ticket $title]
-    dict set page clipboard_module [list S [dict get [asset resolve clipboard] module]]
+    if {$editing} {dict set page clipboard_module [list S [dict get [asset resolve clipboard] module]]}
     dict set page editing [list BOOL $editing]
     dict set page reference [list S $reference]
     dict set page action [list S $action]

@@ -20,7 +20,7 @@
         <thead><tr><th scope="col">{{ widget("ticket_tracker_ui:issue") }}</th><th scope="col">{{ widget("ticket_tracker_ui:status") }}</th><th scope="col">{{ widget("ticket_tracker_ui:priority") }}</th><th scope="col">{{ widget("ticket_tracker_ui:estimated_start") }}</th></tr></thead>
         <tbody>{% for ticket in tickets %}
           <tr>
-            <td><span class="ticket-ref"><ttrek-copy-id>{{ ticket.reference }}</ttrek-copy-id></span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.asset %}<small>{{ ticket.asset }}</small>{% endif %}</td>
+            <td><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.asset %}<small>{{ ticket.asset }}</small>{% endif %}</td>
             <td><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></td>
             <td><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></td>
             <td>{% if ticket.estimate_start %}<time datetime="{{ ticket.estimate_start }}Z">{{ ticket.estimate_label }}</time>{% else %}<span class="muted">{{ widget("ticket_tracker_ui:not_scheduled") }}</span>{% endif %}</td>

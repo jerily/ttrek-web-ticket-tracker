@@ -110,9 +110,9 @@
     .lane-more img { opacity: .64; }
     .ticket-card { position: relative; min-width: 0; padding: 10px; border: 1px solid #e2ddeb; border-radius: 9px; background: white; box-shadow: var(--shadow, 0 1px 2px #32245106, 0 2px 5px #32245104); overflow-wrap: anywhere; }
     .ticket-card:hover { border-color: #bfaaf0; box-shadow: 0 3px 10px #3e2a6214; }
-    .ticket-grip[data-drag-handle] { cursor: grab; touch-action: none; user-select: none; padding: 6px; box-sizing: content-box; }
+    .card-top[data-drag-handle] { cursor: grab; touch-action: none; user-select: none; min-height: 28px; }
     .ticket-grip { opacity: .6; flex-shrink: 0; }
-    .card-top .ticket-ref { margin-inline-end: auto; }
+    .card-top[data-drag-handle] .ticket-ref { margin-inline-end: auto; }
     .lane:has([data-drop-value]) { display: flex; flex-direction: column; }
     .lane-body[data-drop-value] { flex: 1; align-content: start; }
     .ticket-card.dnd-source { opacity: .45; }
