@@ -47,7 +47,11 @@ proc ::app::ticket_form {row user scope options} {
     if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {set file_limit 0}
     dict set page file_limit [list N $file_limit]
     if {$file_limit == 0} {return [package_render ttrek-web-ticket-tracker ticket.jinja $page]}
-    set plan [widget collect {files_ticketfiles/picker {visibility private mode both multiple true name attachment_ids} issue_files}]
+    set group [team group $workspace]
+    set props {visibility private mode both multiple true name attachment_ids}
+    if {$group ne {}} {dict set props visibility group; dict set props group_name $group}
+    dict set page attachment_group [list S $group]
+    set plan [widget collect [list files_ticketfiles/picker $props issue_files]]
     return [package_render ttrek-web-ticket-tracker ticket.jinja $page -widgets $plan]
 }
 

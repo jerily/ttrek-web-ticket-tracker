@@ -11,7 +11,7 @@ Mount the account, team, and ticket packages in the application’s `app.json`. 
 ]
 ```
 
-With this configuration a member opens `/desk/board?team=WORKSPACE_ID` and creates an issue at `/desk/tickets/new?team=WORKSPACE_ID`. Use a root prefix to retain `/board` and `/tickets`. The optional `ticketfiles` mount enables private attachments. The tracker gets its file URLs from the configured mount prefix.
+With this configuration a member opens `/desk/board?team=WORKSPACE_ID` and creates an issue at `/desk/tickets/new?team=WORKSPACE_ID`. Use a root prefix to retain `/board` and `/tickets`. The optional `ticketfiles` mount enables attachments shared with the workspace’s linked account group. Uploads in unlinked workspaces are private. The tracker gets its file URLs from the configured mount prefix.
 
 The tracker pages inherit the app’s `layout-base.jinja` and include the package’s [default styles](assets/ticket-tracker.css). The rules apply inside `.ttrek-ticket-tracker` in a CSS cascade layer. Ordinary app stylesheet rules take precedence.
 

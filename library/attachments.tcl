@@ -5,13 +5,17 @@ proc ::app::selected_ticket_files {workspace body ticket_id} {
     if {![dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {error [package_text ttrek-web-ticket-tracker this_tracker_has_no_attachment_library] {} {APP INPUT}}
     set ids [split $selection ,]
     if {[llength $ids] > 8} {error [package_text ttrek-web-ticket-tracker choose_up_to_8_files_at_a_time] {} {APP INPUT}}
+    set group [team group $workspace]
+    set audience {}
+    if {$group ne {}} {set audience [list $group]}
     set selected {}
     foreach id $ids {
         if {![regexp {^file_[A-Za-z0-9]{27}$} $id]} {
             error [package_text ttrek-web-ticket-tracker pick_the_attachments_from_your_file_library_and_try] {} {APP INPUT}
         }
         if {[dict exists $selected $id]} {continue}
-        if {[catch {files get ticketfiles $id} file] || ![dict exists $file id]} {
+        if {[catch {files get ticketfiles $id {*}$audience} file] || ![dict getdef $file owned 0] ||
+            ($group eq {} && [dict get $file visibility] ne "private")} {
             error [package_text ttrek-web-ticket-tracker a_selected_file_is_unavailable_pick_a_file_you] {} {APP INPUT}
         }
         dict set selected $id $file
@@ -45,7 +49,7 @@ proc ::app::file_size_label {bytes} {
     return "$bytes B"
 }
 
-# Show staff the linked files, with an open link only for a file's owner.
+# Resolve access from each saved file, including shares from a previous workspace group.
 proc ::app::ticket_attachment_nodes {workspace ticket_id user} {
     set q [persist db_select ticket_attachments -expr {ticket_attachments.public_id, ticket_attachments.file_id, ticket_attachments.filename, ticket_attachments.size_bytes, ticket_attachments.uploader_id, team_memberships.display_name}]
     set q [persist db_join $q team_memberships -expr {ticket_attachments.workspace_id = team_memberships.workspace_id AND ticket_attachments.uploader_id = team_memberships.member_id}]
@@ -57,7 +61,8 @@ proc ::app::ticket_attachment_nodes {workspace ticket_id user} {
         dict set fields uploader_name [list S [team_display_name [dict get $row uploader_id] [dict get $row display_name]]]
         set owner [expr {[dict get $row uploader_id] eq [dict get $user id]}]
         set url {}
-        if {$owner && [dict exists $::app::mount_paths ttrek-web-files@ticketfiles]} {
+        dict set fields owned [list BOOL $owner]
+        if {[dict exists $::app::mount_paths ttrek-web-files@ticketfiles] && [files has_permission ticketfiles read [dict get $row file_id]]} {
             set url "[package_url ttrek-web-files@ticketfiles /read]/[urlencode [dict get $row file_id]]"
         }
         dict set fields url [list S $url]
