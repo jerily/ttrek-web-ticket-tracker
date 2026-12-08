@@ -13,6 +13,7 @@ proc ::app::board_counts {workspace filters} {
 proc ::app::board_fields {user scope filters} {
     set workspace [dict get $scope workspace_id]
     set fields [page_fields $user $scope board [package_text ttrek-web-ticket-tracker ticket_board]]
+    dict set fields clipboard_module [list S [dict get [asset resolve clipboard] module]]
     set now [clock format [clock seconds] -format %Y-%m-%dT%H:%M]
     set today [string range $now 0 9]
     dict set fields today [list S $today]
@@ -109,6 +110,7 @@ proc ::app::search {request params user} {
         lappend rows [ticket_node $row]
     }
     set fields [page_fields $user $scope search [package_text ttrek-web-ticket-tracker search_tickets]]
+    dict set fields clipboard_module [list S [dict get [asset resolve clipboard] module]]
     dict set fields filters [list M [string_fields $filters {q status category assignee}]]
     dict set fields statuses [stage_nodes]
     dict set fields categories [option_nodes categories $workspace [dict getdef $filters category {}]]
@@ -174,6 +176,7 @@ proc ::app::day_plan {request params user} {
     if {$day ne {0001-01-01}} {set previous_day [clock format [clock add $seconds -1 day] -format %Y-%m-%d]}
     if {$day ne {9999-12-31}} {set next_day [clock format [clock add $seconds 1 day] -format %Y-%m-%d]}
     set fields [page_fields $user $scope plan [package_text ttrek-web-ticket-tracker day_plan]]
+    dict set fields clipboard_module [list S [dict get [asset resolve clipboard] module]]
     dict set fields date [list S $day]
     dict set fields date_label [list S [day_label $day]]
     dict set fields previous_day [list S $previous_day]

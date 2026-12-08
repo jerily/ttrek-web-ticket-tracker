@@ -25,6 +25,7 @@ proc ::app::ticket_form {row user scope options} {
         updated {set notice [package_text ttrek-web-ticket-tracker changes_saved_the_board_and_day_plan_are_up]}
     }
     set page [page_fields $user $scope ticket $title]
+    dict set page clipboard_module [list S [dict get [asset resolve clipboard] module]]
     dict set page editing [list BOOL $editing]
     dict set page reference [list S $reference]
     dict set page action [list S $action]
@@ -70,6 +71,7 @@ proc ::app::read_ticket {row user scope} {
     dict set row assignee_active [dict getdef $person active 1]
     set detail [dict merge [lindex [ticket_node $row] 1] [string_fields $row {description work_notes}]]
     set fields [page_fields $user $scope ticket [dict get $row support_id]]
+    dict set fields clipboard_module [list S [dict get [asset resolve clipboard] module]]
     dict set fields ticket [list M $detail]
     dict set fields attachments [list L [ticket_attachment_nodes $workspace [dict get $row public_id] $user]]
     dict set fields editing {BOOL 1}

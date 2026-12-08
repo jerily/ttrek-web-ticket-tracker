@@ -1,5 +1,6 @@
 {% extends "layout-base.jinja" %}
 {% block content %}
+  {% if clipboard_module %}<script type="module" src="{{ clipboard_module }}"></script>{% endif %}
   <link rel="stylesheet" href="{{ tracker_prefix }}/_assets/ticket-tracker.css">
   <div class="ttrek-ticket-tracker">{% block tracker_content %}{% endblock %}</div>
 {% endblock %}

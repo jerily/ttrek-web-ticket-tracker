@@ -3,7 +3,7 @@
 {% include "icons.jinja" %}{% include "widgets.jinja" %}
   <a class="back-link" href="{{ tracker_prefix }}/board{{ team_query }}"><img src="{{ icon_url('lucide/arrow-left') }}" width="17" height="17" alt=""> {{ widget("ticket_tracker_ui:back_to_ticket_board") }}</a>
   <header class="page-heading">
-    <div><span class="eyebrow">{{ reference if editing else widget("ticket_tracker_ui:ticket_intake") }}</span>
+    <div><span class="eyebrow">{% if editing %}<ttrek-copy-id>{{ reference }}</ttrek-copy-id>{% else %}{{ widget("ticket_tracker_ui:ticket_intake") }}{% endif %}</span>
       <h1>{{ ticket.title if editing else widget("ticket_tracker_ui:new_ticket") }}</h1>
       <p>{% if editing %}{{ widget("ticket_tracker_ui:opened") }} <time datetime="{{ created_day }}">{{ created_label }}</time>{{ widget("ticket_tracker_ui:update_the_issue_triage_and_estimate_below") }}{% else %}{{ widget("ticket_tracker_ui:log_the_issue_and_capture_what_the_shop_needs") }}{% endif %}</p>
     </div>

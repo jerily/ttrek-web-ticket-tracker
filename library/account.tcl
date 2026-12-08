@@ -18,6 +18,7 @@ proc ::app::account {request params user} {
         lappend rows [ticket_node $row]
     }
     set fields [page_fields $user $scope account [package_text ttrek-web-ticket-tracker account]]
+    dict set fields clipboard_module [list S [dict get [asset resolve clipboard] module]]
     dict set fields member_id [list S $member]
     dict set fields tickets [list L $rows]
     dict set fields total [list N $total]

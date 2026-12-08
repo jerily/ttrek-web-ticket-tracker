@@ -22,7 +22,7 @@
       <table>
         <thead><tr><th scope="col">{{ widget("ticket_tracker_ui:ticket_2") }}</th><th scope="col">{{ widget("ticket_tracker_ui:status") }}</th><th scope="col">{{ widget("ticket_tracker_ui:priority") }}</th><th scope="col">{{ widget("ticket_tracker_ui:technician_2") }}</th><th scope="col">{{ widget("ticket_tracker_ui:estimate") }}</th></tr></thead>
         <tbody>{% for ticket in tickets %}
-          <tr><td><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.customer or ticket.asset %}<small>{{ ticket.customer }}{% if ticket.customer and ticket.asset %} · {% endif %}{{ ticket.asset }}</small>{% endif %}</td>
+          <tr><td><span class="ticket-ref"><ttrek-copy-id>{{ ticket.reference }}</ttrek-copy-id></span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.customer or ticket.asset %}<small>{{ ticket.customer }}{% if ticket.customer and ticket.asset %} · {% endif %}{{ ticket.asset }}</small>{% endif %}</td>
           <td><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></td>
           <td><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></td>
           <td>{{ ticket.assignee_name if ticket.assignee_name else widget("ticket_tracker_ui:unassigned") }}{% if ticket.removed_assignee %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</td>

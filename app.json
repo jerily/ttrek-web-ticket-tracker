@@ -2,6 +2,7 @@
   "format": "ttrek-web-app/1",
   "package": "ttrek-web-ticket-tracker",
   "assetBundles": [
+    "clipboard",
     "lucide-icons",
     "drag-and-drop"
   ],
