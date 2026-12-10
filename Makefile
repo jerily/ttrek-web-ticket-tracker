@@ -1,6 +1,6 @@
 PREFIX ?= /usr/local
 TCLSH ?= tclsh9.1
-PACKAGE_DIR = $(DESTDIR)$(PREFIX)/lib/ttrek-web-ticket-tracker0.2.4
+PACKAGE_DIR = $(DESTDIR)$(PREFIX)/lib/ttrek-web-ticket-tracker0.2.5
 
 .PHONY: install
 install:

@@ -5,20 +5,20 @@
       "name": "tracker_workspaces",
       "columns": {
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "public_id": {"type":"text", "not_null":true, "unique":true},
-        "owner_id": {"type":"text", "not_null":true},
-        "name": {"type":"text", "not_null":true}
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "owner_id": {"type":"varchar", "length":255, "not_null":true},
+        "name": {"type":"varchar", "length":80, "not_null":true}
       },
       "unique": [["owner_id", "name"]]
     },
     {
       "name": "categories",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true},
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "public_id": {"type":"text", "not_null":true, "unique":true},
-        "name": {"type":"text", "not_null":true},
-        "name_key": {"type":"text", "not_null":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "name": {"type":"varchar", "length":80, "not_null":true},
+        "name_key": {"type":"varchar", "length":80, "not_null":true},
         "description": {"type":"text", "not_null":true, "default":""},
         "active": {"type":"integer", "not_null":true, "default":1, "check":"active IN (0, 1)"}
       },
@@ -31,23 +31,23 @@
     {
       "name": "tickets",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true},
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
         "support_id": {"type":"varchar", "length":13, "not_null":true, "unique":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "public_id": {"type":"text", "not_null":true, "unique":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
         "title": {"type":"text", "not_null":true},
         "description": {"type":"text", "not_null":true},
         "customer": {"type":"text", "not_null":true, "default":""},
         "asset": {"type":"text", "not_null":true, "default":""},
         "work_notes": {"type":"text", "not_null":true, "default":""},
-        "status": {"type":"text", "not_null":true, "default":"new", "check":"status IN ('new', 'triaged', 'in_progress', 'waiting', 'resolved')"},
+        "status": {"type":"varchar", "length":16, "not_null":true, "default":"new", "check":"status IN ('new', 'triaged', 'in_progress', 'waiting', 'resolved')"},
         "priority": {"type":"integer", "not_null":true, "default":2, "check":"priority >= 1 AND priority <= 4"},
-        "category_id": {"type":"text"},
-        "assignee_id": {"type":"text"},
-        "estimate_start": {"type":"text"},
+        "category_id": {"type":"varchar", "length":64},
+        "assignee_id": {"type":"varchar", "length":64},
+        "estimate_start": {"type":"varchar", "length":16},
         "estimate_minutes": {"type":"integer", "check":"estimate_minutes >= 5 AND estimate_minutes <= 1440"},
         "created_at": {"type":"text", "not_null":true},
-        "updated_at": {"type":"text", "not_null":true},
+        "updated_at": {"type":"varchar", "length":19, "not_null":true},
         "revision": {"type":"integer", "not_null":true, "default":1}
       },
       "foreign_keys": [
@@ -67,11 +67,11 @@
     {
       "name": "ticket_attachments",
       "columns": {
-        "workspace_id": {"type":"text", "not_null":true},
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
         "id": {"type":"integer", "primary_key":true, "auto_increment":true},
-        "public_id": {"type":"text", "not_null":true, "unique":true},
-        "ticket_id": {"type":"text", "not_null":true},
-        "file_id": {"type":"text", "not_null":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "ticket_id": {"type":"varchar", "length":64, "not_null":true},
+        "file_id": {"type":"varchar", "length":64, "not_null":true},
         "uploader_id": {"type":"text", "not_null":true},
         "filename": {"type":"text", "not_null":true},
         "size_bytes": {"type":"integer", "not_null":true, "check":"size_bytes >= 0"}

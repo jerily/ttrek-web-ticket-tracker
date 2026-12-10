@@ -1,7 +1,7 @@
 namespace eval ::ttrek::web::tracker {
     variable root [file dirname [file normalize [info script]]]
 }
-package require ttrek-web-ticket-tracker::manifest 0.2.4
+package require ttrek-web-ticket-tracker::manifest 0.2.5
 package require ttrek-web-team 0.2.0
 
 # Supply safe routes and their installation directory to the application's dispatcher.
@@ -21,4 +21,4 @@ proc ::ttrek::web::tracker::widget {dispatch action properties request context} 
     return [dict create content [list S [dict get $response body]]]
 }
 
-package provide ttrek-web-ticket-tracker 0.2.4
+package provide ttrek-web-ticket-tracker 0.2.5
