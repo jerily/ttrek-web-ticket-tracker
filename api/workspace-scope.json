@@ -1,0 +1,3 @@
+{
+  "parameters": [{"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}}]
+}

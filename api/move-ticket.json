@@ -1,0 +1,26 @@
+{
+  "parameters": [
+    {"name":"id", "in":"path", "required":true, "schema":{"type":"string", "minLength":1, "maxLength":64}, "example":"ticket_000000000000000000000000000"},
+    {"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}}
+  ],
+  "requestBody": {
+    "required":true,
+    "content": {
+      "application/x-www-form-urlencoded": {
+        "schema": {
+          "type":"object",
+          "properties": {
+            "csrf":{"type":"string", "minLength":1, "maxLength":256},
+            "revision":{"type":"integer", "minimum":1},
+            "status":{"type":"string", "enum":["new", "triaged", "in_progress", "waiting", "resolved"]},
+            "category":{"type":"string", "maxLength":64},
+            "assignee":{"type":"string", "maxLength":64}
+          },
+          "required":["csrf", "revision", "status"],
+          "additionalProperties":false
+        },
+        "example":{"csrf":"sample-csrf", "revision":1, "status":"in_progress"}
+      }
+    }
+  }
+}

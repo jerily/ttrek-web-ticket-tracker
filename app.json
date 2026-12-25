@@ -1,0 +1,351 @@
+{
+  "format": "ttrek-web-app/1",
+  "package": "ttrek-web-ticket-tracker",
+  "assetBundles": [
+    "clipboard",
+    "lucide-icons",
+    "drag-and-drop"
+  ],
+  "summary": "Workspace ticket boards, intake, assignments and attachments.",
+  "safeInterp": {
+    "command": "ticket_tracker",
+    "target": "::ttrek::web::tracker::safe_interp_ticket_tracker"
+  },
+  "mount": {
+    "handlerRoutes": true,
+    "command": "::ttrek::web::tracker::mount",
+    "prefix": {
+      "option": "-prefix",
+      "default": "/",
+      "allowRoot": true
+    },
+    "docs": "README.md",
+    "requires": [
+      "ttrek-web-team",
+      "ttrek-web-user"
+    ]
+  },
+  "inputs": {},
+  "router": {
+    "engine": "tpathexp",
+    "strict": true
+  },
+  "callbacks": {
+    "::app::workspace_scope": {
+      "arguments": [
+        "request",
+        "user"
+      ],
+      "returns": "Authorized workspace including role and workspace_id.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    },
+    "::app::workspace_denied": {
+      "arguments": [
+        "request",
+        "user"
+      ],
+      "returns": "Response when workspace access is denied.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    },
+    "::app::can_edit": {
+      "arguments": [
+        "scope"
+      ],
+      "returns": "Whether this member may change tickets.",
+      "summary": "Application policy evaluated inside the safe handler interpreter."
+    }
+  },
+  "routerMiddleware": [],
+  "routes": [
+    {
+      "id": "account",
+      "summary": "Show the member’s assignments within the current workspace.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/account",
+      "handler": [
+        "::app::account"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/account.json"
+      }
+    },
+    {
+      "id": "board",
+      "summary": "Browse and filter the workspace’s ticket board.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/board",
+      "handler": [
+        "::app::board"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/board.json"
+      }
+    },
+    {
+      "id": "day-plan",
+      "summary": "Review workspace estimates and planning priorities for a day.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/day-plan",
+      "handler": [
+        "::app::day_plan"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/day-plan.json"
+      }
+    },
+    {
+      "id": "search",
+      "summary": "Find workspace tickets by indexed text, reference, and filters.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/search",
+      "handler": [
+        "::app::search"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/search.json"
+      }
+    },
+    {
+      "id": "ticket.new",
+      "summary": "Open intake for authorized ticket editors.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/tickets/new",
+      "handler": [
+        "::app::new_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/workspace-scope.json"
+      }
+    },
+    {
+      "id": "ticket.create",
+      "summary": "Save a new workspace ticket.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets",
+      "handler": [
+        "::app::create_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "api/create-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.detail",
+      "summary": "Open a workspace ticket for review or triage.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/tickets/:id",
+      "handler": [
+        "::app::ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/ticket.json"
+      }
+    },
+    {
+      "id": "ticket.update",
+      "summary": "Update a workspace ticket and its estimate.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id",
+      "handler": [
+        "::app::save_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "api/save-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.move",
+      "summary": "Move a workspace ticket to another board column.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id/move",
+      "handler": [
+        "::app::move_ticket"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "api/move-ticket.json"
+      }
+    },
+    {
+      "id": "ticket.attachment-remove",
+      "summary": "Unlink a file from a workspace issue.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/tickets/:id/attachments/:attachment/remove",
+      "handler": [
+        "::app::remove_ticket_attachment"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "api/remove-attachment.json"
+      }
+    },
+    {
+      "id": "team.categories",
+      "summary": "Let a workspace owner manage the team’s categories.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/team/categories",
+      "handler": [
+        "::app::team_categories"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/team-directory.json"
+      }
+    },
+    {
+      "id": "team.category-save",
+      "summary": "Add, edit, or remove a team category.",
+      "methods": [
+        "POST"
+      ],
+      "path": "/team/categories",
+      "handler": [
+        "::app::save_team_category"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "POST": "api/category.json"
+      }
+    },
+    {
+      "id": "settings.categories",
+      "summary": "Open Ticket Tracker Categories for an authorized workspace.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/settings/ticket-tracker/categories",
+      "handler": [
+        "::app::category_widget"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/tracker-settings.json"
+      }
+    },
+    {
+      "id": "settings.team-members",
+      "summary": "Open Ticket Tracker Team Members for an authorized workspace.",
+      "methods": [
+        "GET"
+      ],
+      "path": "/settings/ticket-tracker/team-members",
+      "handler": [
+        "::app::team_members_widget"
+      ],
+      "access": {
+        "signedIn": true
+      },
+      "operations": {
+        "GET": "api/tracker-settings.json"
+      }
+    }
+  ],
+  "widgets": {
+    "namespace": "ticket_tracker",
+    "elements": {
+      "categories": {
+        "template": "tracker-widget.jinja",
+        "access": {
+          "permission": "tickets.categories"
+        },
+        "prepare": [
+          "::ttrek::web::tracker::widget",
+          {
+            "bind": "config"
+          },
+          "category_widget"
+        ]
+      },
+      "team_members": {
+        "template": "tracker-widget.jinja",
+        "access": {
+          "permission": "tickets.team_members"
+        },
+        "prepare": [
+          "::ttrek::web::tracker::widget",
+          {
+            "bind": "config"
+          },
+          "team_members_widget"
+        ]
+      }
+    }
+  },
+  "placements": [
+    {
+      "widget": "ticket_tracker/categories",
+      "into": [
+        "console/admin"
+      ],
+      "display": "detail",
+      "labelKey": "ticket_tracker_ui:tracker_categories",
+      "order": 30
+    },
+    {
+      "widget": "ticket_tracker/team_members",
+      "into": [
+        "console/admin"
+      ],
+      "display": "detail",
+      "labelKey": "ticket_tracker_ui:tracker_team_members",
+      "order": 40
+    }
+  ],
+  "cdn": {"files": ["assets/ticket-tracker.css"]}
+}

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "tracker_workspaces",
+      "columns": {
+        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "owner_id": {"type":"varchar", "length":255, "not_null":true},
+        "name": {"type":"varchar", "length":80, "not_null":true}
+      },
+      "unique": [["owner_id", "name"]]
+    },
+    {
+      "name": "categories",
+      "columns": {
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
+        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "name": {"type":"varchar", "length":80, "not_null":true},
+        "name_key": {"type":"varchar", "length":80, "not_null":true},
+        "description": {"type":"text", "not_null":true, "default":""},
+        "active": {"type":"integer", "not_null":true, "default":1, "check":"active IN (0, 1)"}
+      },
+      "unique": [["workspace_id", "name_key"]],
+      "indexes": [
+        {"name":"category_active_name", "columns":["active", "name"]},
+        {"name":"category_workspace_name", "columns":["workspace_id", "active", "name"]}
+      ]
+    },
+    {
+      "name": "tickets",
+      "columns": {
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
+        "support_id": {"type":"varchar", "length":13, "not_null":true, "unique":true},
+        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "title": {"type":"text", "not_null":true},
+        "description": {"type":"text", "not_null":true},
+        "customer": {"type":"text", "not_null":true, "default":""},
+        "asset": {"type":"text", "not_null":true, "default":""},
+        "work_notes": {"type":"text", "not_null":true, "default":""},
+        "status": {"type":"varchar", "length":16, "not_null":true, "default":"new", "check":"status IN ('new', 'triaged', 'in_progress', 'waiting', 'resolved')"},
+        "priority": {"type":"integer", "not_null":true, "default":2, "check":"priority >= 1 AND priority <= 4"},
+        "category_id": {"type":"varchar", "length":64},
+        "assignee_id": {"type":"varchar", "length":64},
+        "estimate_start": {"type":"varchar", "length":16},
+        "estimate_minutes": {"type":"integer", "check":"estimate_minutes >= 5 AND estimate_minutes <= 1440"},
+        "created_at": {"type":"text", "not_null":true},
+        "updated_at": {"type":"varchar", "length":19, "not_null":true},
+        "revision": {"type":"integer", "not_null":true, "default":1}
+      },
+      "foreign_keys": [
+        {"columns":["category_id"], "table":"categories", "referenced_columns":["public_id"]},
+        {"columns":["assignee_id"], "table":"team_memberships", "referenced_columns":["public_id"]}
+      ],
+      "indexes": [
+        {"name":"ticket_stage_order", "columns":["status", "priority", "updated_at"]},
+        {"name":"ticket_category", "columns":["category_id"]},
+        {"name":"ticket_assignee", "columns":["assignee_id"]},
+        {"name":"ticket_schedule", "columns":["estimate_start"]},
+        {"name":"ticket_workspace_stage", "columns":["workspace_id", "status", "priority", "updated_at"]},
+        {"name":"ticket_workspace_plan", "columns":["workspace_id", "estimate_start"]}
+      ],
+      "virtual": {"search":{"type":"fulltext", "document_id":"id", "columns":["title", "description", "customer", "asset", "work_notes"]}}
+    },
+    {
+      "name": "ticket_attachments",
+      "columns": {
+        "workspace_id": {"type":"varchar", "length":64, "not_null":true},
+        "id": {"type":"integer", "primary_key":true, "auto_increment":true},
+        "public_id": {"type":"varchar", "length":64, "not_null":true, "unique":true},
+        "ticket_id": {"type":"varchar", "length":64, "not_null":true},
+        "file_id": {"type":"varchar", "length":64, "not_null":true},
+        "uploader_id": {"type":"text", "not_null":true},
+        "filename": {"type":"text", "not_null":true},
+        "size_bytes": {"type":"integer", "not_null":true, "check":"size_bytes >= 0"}
+      },
+      "foreign_keys": [{"columns":["ticket_id"], "table":"tickets", "referenced_columns":["public_id"]}],
+      "indexes": [{"name":"ticket_file_link", "columns":["ticket_id", "file_id"], "unique":true}]
+    }
+  ]
+}

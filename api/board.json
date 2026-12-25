@@ -1,0 +1,8 @@
+{
+  "parameters": [
+    {"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}},
+    {"name":"category", "in":"query", "schema":{"type":"string", "maxLength":64}},
+    {"name":"assignee", "in":"query", "schema":{"type":"string", "maxLength":64}},
+    {"name":"moved", "in":"query", "schema":{"type":"string", "enum":["yes"]}}
+  ]
+}

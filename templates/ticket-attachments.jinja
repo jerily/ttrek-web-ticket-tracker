@@ -1,0 +1,35 @@
+{% include "icons.jinja" %}
+{% include "widgets.jinja" %}<section id="attachments" class="panel attachment-panel" aria-labelledby="attachments-heading">
+  <header class="panel-head"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/paperclip') }}" width="19" height="19" alt=""></span><div><h2 id="attachments-heading">{{ widget("ticket_tracker_ui:attachments") }}</h2><p>{{ widget("ticket_tracker_ui:link_photos_screenshots_or_pdfs_to_this_issue") }}</p></div></header>
+  <div class="panel-body attachment-body">
+    {% if attachment_removed %}<p class="notice" role="status"><img src="{{ icon_url('lucide/circle-check') }}" width="17" height="17" alt="">{{ widget("ticket_tracker_ui:attachment_removed_from_this_issue") }}</p>{% endif %}
+    {% if attachments %}
+    <ul class="attachment-list" aria-label="{{ widget("ticket_tracker_ui:files_linked_to_this_issue") }}">
+      {% for file in attachments %}
+      <li>
+        <span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/file-text') }}" width="17" height="17" alt=""></span>
+        <div class="attachment-name">
+          <strong>{{ file.filename }}</strong>
+          <small>{{ file.size }} · {% if file.owned %}{{ widget("ticket_tracker_ui:uploaded_by_you") }}{% else %}{{ widget("ticket_tracker_ui:uploaded_by_name") | replace("%uploader_name%", file.uploader_name | e) }}{% endif %}</small>
+        </div>
+        <div class="attachment-actions">
+          {% if file.url %}<a class="button button-small button-quiet" href="{{ file.url }}" target="_blank" rel="noopener noreferrer">{{ widget("ticket_tracker_ui:open") }}<span class="sr-only"> {{ widget("ticket_tracker_ui:filename_in_a_new_tab") | replace("%filename%", file.filename | e) }}</span></a>{% endif %}
+          {% if can_edit %}<button type="submit" form="detach-file-{{ loop.index }}" class="button button-small button-quiet">{{ widget("ticket_tracker_ui:remove_link") }}<span class="sr-only"> {{ widget("ticket_tracker_ui:for_filename") | replace("%filename%", file.filename | e) }}</span></button>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif editing %}
+    <p class="attachment-empty">{{ widget("ticket_tracker_ui:no_files_linked_yet") }}</p>
+    {% endif %}
+    {% if can_edit and file_limit > 0 %}
+    {% include "widgets.jinja" %}
+    {{ widget("issue_files") }}
+    <p class="attachment-error" data-attachment-limit="{{ file_limit }}" role="alert" tabindex="-1" hidden></p>
+    <p class="attachment-help">{{ widget("ticket_tracker_ui:jpeg_png_gif_webp_or_pdf_4_mib_per") | replace("%file_limit%", file_limit | e) }} {{ widget("ticket_tracker_ui:file") if file_limit == 1 else widget("ticket_tracker_ui:files") }} {{ widget("ticket_tracker_ui:per_save_choose") }} <strong>{{ widget("ticket_tracker_ui:save_changes") if editing else widget("ticket_tracker_ui:create_ticket") }}</strong> {{ widget("ticket_tracker_ui:after_your_selections_appear_above") }}</p>
+    <p class="attachment-privacy"><img src="{{ icon_url('lucide/lock-keyhole') }}" width="15" height="15" alt="">{% if attachment_group %}{{ widget("ticket_tracker_ui:group_uploads") | replace("%group%", attachment_group | e) }}{% else %}{{ widget("ticket_tracker_ui:private_uploads") }}{% endif %}</p>
+    {% elif can_edit %}
+    <p class="field-note">{{ widget("ticket_tracker_ui:this_issue_has_32_attachments_remove_a_link_before") }}</p>
+    {% endif %}
+  </div>
+</section>

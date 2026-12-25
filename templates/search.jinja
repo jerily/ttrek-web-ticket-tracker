@@ -1,0 +1,42 @@
+{% extends "ticket-tracker-layout.jinja" %}
+{% block tracker_content %}
+{% include "icons.jinja" %}{% include "widgets.jinja" %}
+  <header class="page-heading">
+    <div><span class="eyebrow">{{ widget("ticket_tracker_ui:ticket_finder") }}</span><h1>{{ widget("ticket_tracker_ui:search_tickets") }}</h1><p>{{ widget("ticket_tracker_ui:find_a_job_by_reference_issue_customer_device_or") }}</p></div>
+    {% if can_edit %}<a class="button button-primary" href="{{ tracker_prefix }}/tickets/new{{ team_query }}"><img src="{{ icon_url('lucide/plus') }}" width="19" height="19" alt="">{{ widget("ticket_tracker_ui:new_ticket") }}</a>{% endif %}
+  </header>
+  <form class="panel finder" method="get" action="{{ tracker_prefix }}/search" role="search" aria-label="{{ widget("ticket_tracker_ui:filter_ticket_results") }}">
+    {% if team_id %}<input type="hidden" name="team" value="{{ team_id }}">{% endif %}
+    <label class="field finder-keyword" for="keyword">{{ widget("ticket_tracker_ui:keywords_or_reference") }}<span class="input-icon"><img src="{{ icon_url('lucide/search') }}" width="18" height="18" alt=""><input id="keyword" type="search" name="q" value="{{ filters.q }}" maxlength="160" placeholder="{{ widget("ticket_tracker_ui:enter_a_ticket_reference_or_keywords") }}"></span></label>
+    <div class="finder-filters">
+      <label class="field" for="search-status">{{ widget("ticket_tracker_ui:status") }}<select id="search-status" name="status"><option value="">{{ widget("ticket_tracker_ui:all_statuses") }}</option>{% for choice in statuses %}<option value="{{ choice.id }}"{% if filters.status == choice.id %} selected{% endif %}>{{ choice.label }}</option>{% endfor %}</select></label>
+      <label class="field" for="search-category">{{ widget("ticket_tracker_ui:category_2") }}<select id="search-category" name="category"><option value="">{{ widget("ticket_tracker_ui:all_categories") }}</option>{% for choice in categories %}<option value="{{ choice.id }}"{% if filters.category == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}</select></label>
+      <label class="field" for="search-assignee">{{ widget("ticket_tracker_ui:technician_2") }}<select id="search-assignee" name="assignee"><option value="">{{ widget("ticket_tracker_ui:all_technicians") }}</option>{% for choice in assignees %}<option value="{{ choice.id }}"{% if filters.assignee == choice.id %} selected{% endif %}>{{ choice.name }}</option>{% endfor %}</select></label>
+      <div class="finder-actions"><button class="button button-primary" type="submit">{{ widget("ticket_tracker_ui:search") }}</button>{% if filters.q or filters.status or filters.category or filters.assignee %}<a class="button button-quiet" href="{{ tracker_prefix }}/search{{ team_query }}">{{ widget("ticket_tracker_ui:clear") }}</a>{% endif %}</div>
+    </div>
+  </form>
+  <section class="panel results" aria-labelledby="results-heading">
+    <div class="panel-head"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/tickets') }}" width="20" height="20" alt=""></span><div><h2 id="results-heading">{{ total }} {{ widget("ticket_tracker_ui:ticket") if total == 1 else widget("ticket_tracker_ui:tickets") }}{% if filters.q %} {{ widget("ticket_tracker_ui:found") }}{% endif %}</h2><p>{{ widget("ticket_tracker_ui:matches_are_sorted_by_relevance_for_keyword_searches") if filters.q else widget("ticket_tracker_ui:recently_updated_tickets_appear_first") }}</p></div></div>
+    {% if tickets %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="{{ widget("ticket_tracker_ui:ticket_search_results") }}">
+      <table>
+        <thead><tr><th scope="col">{{ widget("ticket_tracker_ui:ticket_2") }}</th><th scope="col">{{ widget("ticket_tracker_ui:status") }}</th><th scope="col">{{ widget("ticket_tracker_ui:priority") }}</th><th scope="col">{{ widget("ticket_tracker_ui:technician_2") }}</th><th scope="col">{{ widget("ticket_tracker_ui:estimate") }}</th></tr></thead>
+        <tbody>{% for ticket in tickets %}
+          <tr><td><span class="ticket-ref">{{ ticket.reference }}</span><a class="result-title" href="{{ tracker_prefix }}/tickets/{{ ticket.public_id|urlencode }}{{ team_query }}">{{ ticket.title }}</a>{% if ticket.customer or ticket.asset %}<small>{{ ticket.customer }}{% if ticket.customer and ticket.asset %} · {% endif %}{{ ticket.asset }}</small>{% endif %}</td>
+          <td><span class="status-tag lane-{{ ticket.status }}"><span class="stage-dot"></span>{{ ticket.status_label }}</span></td>
+          <td><span class="priority priority-{{ ticket.priority }}">{{ ticket.priority_label }}</span></td>
+          <td>{{ ticket.assignee_name if ticket.assignee_name else widget("ticket_tracker_ui:unassigned") }}{% if ticket.removed_assignee %} {{ widget("ticket_tracker_ui:removed") }}{% endif %}</td>
+          <td>{% if ticket.estimate_start %}<time datetime="{{ ticket.estimate_start }}Z">{{ ticket.estimate_label }}</time>{% else %}<span class="muted">{{ widget("ticket_tracker_ui:not_scheduled") }}</span>{% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel-empty"><span class="heading-icon theme-purple"><img src="{{ icon_url('lucide/search') }}" width="22" height="22" alt=""></span>
+      {% if total > 0 %}<h3>{{ widget("ticket_tracker_ui:no_tickets_on_this_page") }}</h3><p>{{ widget("ticket_tracker_ui:use_the_previous_page_or_start_another_search") }}</p>
+      {% elif filters.q or filters.status or filters.category or filters.assignee %}<h3>{{ widget("ticket_tracker_ui:no_matching_tickets") }}</h3><p>{{ widget("ticket_tracker_ui:try_a_different_keyword_or_remove_a_filter") }}</p>
+      {% else %}<h3>{{ widget("ticket_tracker_ui:no_tickets_yet") }}</h3><p>{{ widget("ticket_tracker_ui:create_a_ticket_to_start_building_the_repair_queue") if can_edit else widget("ticket_tracker_ui:there_are_no_tickets_in_this_workspace_yet") }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if prev or next %}<nav class="pager" aria-label="{{ widget("ticket_tracker_ui:search_result_pages") }}">{% if prev %}<a class="button button-small button-quiet" href="{{ prev }}">{{ widget("ticket_tracker_ui:previous") }}</a>{% endif %}<span>{{ widget("ticket_tracker_ui:page_page_number") | replace("%page_number%", page_number | e) }}</span>{% if next %}<a class="button button-small button-quiet" href="{{ next }}">{{ widget("ticket_tracker_ui:next") }}</a>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

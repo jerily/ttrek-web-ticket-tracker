@@ -1,0 +1,7 @@
+{
+  "parameters": [
+    {"name":"team", "in":"query", "schema":{"type":"string", "minLength":1, "maxLength":64}},
+    {"name":"date", "in":"query", "schema":{"type":"string", "maxLength":10}},
+    {"name":"page", "in":"query", "schema":{"type":"integer", "minimum":1, "maximum":10000}}
+  ]
+}

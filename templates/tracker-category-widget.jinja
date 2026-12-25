@@ -1,0 +1,4 @@
+{% include "widgets.jinja" %}
+<a href="?">{{ widget("ticket_tracker_ui:choose_workspace") }}</a>
+<link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-ticket-tracker/assets/ticket-tracker.css'] or tracker_prefix ~ '/_assets/ticket-tracker.css' }}">
+<div class="ttrek-ticket-tracker">{% include "category-management.jinja" %}</div>
